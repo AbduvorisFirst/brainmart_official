@@ -39,6 +39,46 @@
         align-items: center;
         gap: 8px;
     }
+    .plan-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .plan-card {
+        background: rgba(255,255,255,0.03);
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        padding: 13px 15px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+    .plan-card.active {
+        border-color: #818cf8;
+        background: rgba(99,102,241,0.12);
+        box-shadow: 0 4px 18px rgba(99,102,241,0.18);
+    }
+    .plan-card.offline-card.active {
+        border-color: #10B981;
+        background: rgba(16,185,129,0.1);
+        box-shadow: 0 4px 18px rgba(16,185,129,0.15);
+    }
+    .online-toggle-box {
+        background: rgba(16, 185, 129, 0.08);
+        border: 1.5px solid rgba(16, 185, 129, 0.3);
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin: 16px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        cursor: pointer;
+    }
 </style>
 
 <div class="reg-card">
@@ -60,7 +100,7 @@
         </div>
     {% endif %}
 
-    <form method="post" autocomplete="on">
+    <form method="post" enctype="multipart/form-data" autocomplete="on">
         {% csrf_token %}
 
         <!-- БЛОК 1: АККАУНТ -->
@@ -116,58 +156,136 @@
             {% endfor %}
         </select>
 
-        <!-- БЛОК 3: ПЕРСОНАЛЬНЫЙ TELEGRAM-БОТ -->
+        <!-- БЛОК 3: ФОРМАТ РАБОТЫ И ВЫБОР ТАРИФА -->
         <div class="section-divider">
-            🤖 {% trans "3. Персональный Telegram-бот магазина" %}
+            💎 {% trans "3. Формат бизнеса и выбор тарифа" %}
         </div>
 
-        <label style="display: flex; align-items: center; justify-content: space-between;">
-            <span>{% trans "Токен бота (HTTP API Token от @BotFather)" %}</span>
-            <span style="font-size: 11px; color: #818cf8; font-weight: 700; background: rgba(99,102,241,0.15); padding: 2px 7px; border-radius: 5px;">@BotFather</span>
+        <label class="online-toggle-box" for="regIsOnlineOnly">
+            <div>
+                <div style="font-size: 13.5px; font-weight: 800; color: white;">
+                    🛍️ {% trans "Работаю только онлайн (без физического магазина)" %}
+                </div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">
+                    {% trans "Продаёте через Instagram, Telegram или из дома/со склада? Не нужно указывать адрес бутика и ставить точку на карте." %}
+                </div>
+            </div>
+            <input type="checkbox" name="is_online_only" id="regIsOnlineOnly" value="1"
+                   {% if selected_plan != 'offline_shop' %}checked{% endif %}
+                   onchange="onOnlineToggleChange(this.checked)"
+                   style="width: 22px; height: 22px; accent-color: #10B981; flex-shrink: 0; margin: 0; cursor: pointer;">
         </label>
-        <input type="text" name="telegram_bot_token" value="{{ form_data.telegram_bot_token|default:'' }}" placeholder="1234567890:ABCdefGHIjklMNO..." style="font-family: monospace; font-size: 13px;">
 
-        <div style="background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.25); border-radius: 12px; padding: 12px 14px; margin: -10px 0 16px; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
-            <strong style="color: #a5b4fc; display: block; margin-bottom: 4px;">📖 Как получить токен бота за 1 минуту:</strong>
-            1. Откройте в Telegram официального бота <a href="https://t.me/BotFather" target="_blank" style="color:#60a5fa;font-weight:700;text-decoration:none;">@BotFather</a>.<br>
-            2. Отправьте команду <code>/newbot</code>, укажите название магазина и юзернейм (например, <code>sultan_wear_bot</code>).<br>
-            3. Скопируйте полученный <b>HTTP API Token</b> и вставьте в поле выше.<br>
-            <span style="color: #94a3b8; font-size: 11px;">💡 Если у вас ещё нет бота, можете оставить поле пустым и подключить бота позже в настройках.</span>
+        <div class="plan-grid" id="regPlanGrid">
+            <label class="plan-card {% if selected_plan == 'online_start' %}active{% endif %}" id="planCard-online_start" onclick="selectRegPlan('online_start')">
+                <input type="radio" name="subscription_plan" value="online_start" {% if selected_plan == 'online_start' %}checked{% endif %} style="display:none;">
+                <div>
+                    <div style="font-size: 14px; font-weight: 800; color: white;">⚡ {% trans "Онлайн Старт" %}</div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;">
+                        {% trans "Витрина, Глобальный маркет, общий бот BrainMart, CRM и 0% комиссии" %}
+                    </div>
+                </div>
+                <div style="text-align: right; white-space: nowrap;">
+                    <div style="font-size: 15px; font-weight: 900; color: #A5B4FC;">30 000</div>
+                    <div style="font-size: 10.5px; color: var(--text-muted);">{% trans "сум/мес" %}</div>
+                </div>
+            </label>
+
+            <label class="plan-card {% if selected_plan == 'online_pro' %}active{% endif %}" id="planCard-online_pro" onclick="selectRegPlan('online_pro')">
+                <input type="radio" name="subscription_plan" value="online_pro" {% if selected_plan == 'online_pro' %}checked{% endif %} style="display:none;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <span style="font-size: 14px; font-weight: 800; color: white;">👑 {% trans "Онлайн Pro" %}</span>
+                        <span style="background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.45); color: #FBBF24; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px;">⭐ {% trans "Рекомендуем" %}</span>
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;">
+                        {% trans "Всё из Старт + свой личный Telegram-бот + кастомный дизайн витрины" %}
+                    </div>
+                </div>
+                <div style="text-align: right; white-space: nowrap;">
+                    <div style="font-size: 15px; font-weight: 900; color: #34D399;">50 000</div>
+                    <div style="font-size: 10.5px; color: var(--text-muted);">{% trans "сум/мес" %}</div>
+                </div>
+            </label>
+
+            <label class="plan-card offline-card {% if selected_plan == 'offline_shop' %}active{% endif %}" id="planCard-offline_shop" onclick="selectRegPlan('offline_shop')">
+                <input type="radio" name="subscription_plan" value="offline_shop" {% if selected_plan == 'offline_shop' %}checked{% endif %} style="display:none;">
+                <div>
+                    <div style="font-size: 14px; font-weight: 800; color: white;">🏢 {% trans "Физический магазин" %}</div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;">
+                        {% trans "Всё из Pro + точка на карте (+150 000 за доп. филиал), POS-касса, Vision AI" %}
+                    </div>
+                </div>
+                <div style="text-align: right; white-space: nowrap;">
+                    <div style="font-size: 15px; font-weight: 900; color: #34D399;">400 000</div>
+                    <div style="font-size: 10.5px; color: var(--text-muted);">{% trans "сум/мес" %}</div>
+                </div>
+            </label>
         </div>
 
-        <!-- БЛОК 3: ЛОКАЦИЯ И ТОЧКА НА КАРТЕ -->
+        <!-- БЛОК 4: ПЕРСОНАЛЬНЫЙ TELEGRAM-БОТ -->
         <div class="section-divider">
-            📍 {% trans "3. Адрес и точка на карте (Базовый филиал)" %}
+            🤖 {% trans "4. Персональный Telegram-бот магазина" %}
         </div>
 
-        <label>{% trans "Адрес магазина" %} <span style="color: #EF4444;">*</span></label>
-        <input type="text" name="address" id="regAddress" value="{{ form_data.address|default:'' }}" required placeholder="ул. Амира Темура, 1, Ташкент">
-
-        <label style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <span>📍 {% trans "Поставьте точку магазина на карте" %}</span>
-            <button type="button" onclick="detectRegGPS()" style="background: rgba(99,102,241,0.2); border: 1px solid var(--primary); color: #818cf8; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
-                🎯 {% trans "Мой GPS" %}
+        <div id="regBotLockedHint" style="{% if selected_plan != 'online_start' %}display:none;{% endif %} background: rgba(245,158,11,0.1); border: 1px dashed rgba(245,158,11,0.4); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 12.5px; color: #FDE68A; line-height: 1.45;">
+            ℹ️ {% trans "На тарифе «Онлайн Старт» (30 000 сум/мес) магазин работает через общий бот BrainMart. Чтобы подключить своего личного бота и свой дизайн витрины — выберите" %}
+            <button type="button" onclick="selectRegPlan('online_pro')" style="background: rgba(245,158,11,0.22); border: 1px solid #FBBF24; color: #FFF; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; cursor: pointer; margin-left: 4px;">
+                ⭐ {% trans "Онлайн Pro (50 000 сум)" %}
             </button>
-        </label>
-        <div id="regMapPicker"></div>
-        <div class="field-hint">
-            {% trans "Нажмите на карту, чтобы установить точную геопозицию магазина. Клиенты будут видеть расстояние и вызывать такси к этой точке." %}
         </div>
 
-        <div style="display: flex; gap: 10px; margin-bottom: 16px;">
-            <div style="flex: 1;">
-                <label style="font-size: 11px; color: var(--text-muted); font-weight: 600;">{% trans "Широта (Lat)" %}</label>
-                <input type="text" name="latitude" id="regLat" value="{% if form_data.latitude %}{{ form_data.latitude|unlocalize }}{% else %}41.2995{% endif %}" style="margin: 4px 0 0; font-size: 13px; font-family: monospace;">
-            </div>
-            <div style="flex: 1;">
-                <label style="font-size: 11px; color: var(--text-muted); font-weight: 600;">{% trans "Долгота (Lon)" %}</label>
-                <input type="text" name="longitude" id="regLon" value="{% if form_data.longitude %}{{ form_data.longitude|unlocalize }}{% else %}69.2401{% endif %}" style="margin: 4px 0 0; font-size: 13px; font-family: monospace;">
+        <div id="regCustomBotWrap" style="{% if selected_plan == 'online_start' %}display:none;{% endif %}">
+            <label style="display: flex; align-items: center; justify-content: space-between;">
+                <span>{% trans "Токен бота (HTTP API Token от @BotFather)" %}</span>
+                <span style="font-size: 11px; color: #818cf8; font-weight: 700; background: rgba(99,102,241,0.15); padding: 2px 7px; border-radius: 5px;">@BotFather</span>
+            </label>
+            <input type="text" name="telegram_bot_token" value="{{ form_data.telegram_bot_token|default:'' }}" placeholder="1234567890:ABCdefGHIjklMNO..." style="font-family: monospace; font-size: 13px;">
+
+            <div style="background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.25); border-radius: 12px; padding: 12px 14px; margin: -10px 0 16px; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+                <strong style="color: #a5b4fc; display: block; margin-bottom: 4px;">📖 Как получить токен бота за 1 минуту:</strong>
+                1. Откройте в Telegram официального бота <a href="https://t.me/BotFather" target="_blank" style="color:#60a5fa;font-weight:700;text-decoration:none;">@BotFather</a>.<br>
+                2. Отправьте команду <code>/newbot</code>, укажите название магазина и юзернейм (например, <code>sultan_wear_bot</code>).<br>
+                3. Скопируйте полученный <b>HTTP API Token</b> и вставьте в поле выше.<br>
+                <span style="color: #94a3b8; font-size: 11px;">💡 Если у вас ещё нет бота, можете оставить поле пустым и подключить бота позже в Настройках.</span>
             </div>
         </div>
 
-        <!-- БЛОК 4: КАРТА ДЛЯ ПРИЁМА ОПЛАТ -->
+        <!-- БЛОК 5: ЛОКАЦИЯ И ТОЧКА НА КАРТЕ (ТОЛЬКО ДЛЯ ФИЗИЧЕСКОГО МАГАЗИНА) -->
+        <div id="regLocationSection" style="{% if selected_plan != 'offline_shop' %}display: none;{% endif %}">
+            <div class="section-divider">
+                📍 {% trans "5. Адрес и точка на карте (Физический магазин)" %}
+            </div>
+
+            <label>{% trans "Адрес магазина" %} <span style="color: #EF4444;">*</span></label>
+            <input type="text" name="address" id="regAddress" value="{{ form_data.address|default:'' }}" {% if selected_plan == 'offline_shop' %}required{% endif %} placeholder="ул. Амира Темура, 1, Ташкент">
+
+            <label style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span>📍 {% trans "Поставьте точку магазина на карте" %}</span>
+                <button type="button" onclick="detectRegGPS()" style="background: rgba(99,102,241,0.2); border: 1px solid var(--primary); color: #818cf8; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                    🎯 {% trans "Мой GPS" %}
+                </button>
+            </label>
+            <div id="regMapPicker"></div>
+            <div class="field-hint">
+                {% trans "Нажмите на карту, чтобы установить точную геопозицию магазина. Клиенты будут видеть расстояние и вызывать такси к этой точке." %}
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                <div style="flex: 1;">
+                    <label style="font-size: 11px; color: var(--text-muted); font-weight: 600;">{% trans "Широта (Lat)" %}</label>
+                    <input type="text" name="latitude" id="regLat" value="{% if form_data.latitude %}{{ form_data.latitude|unlocalize }}{% else %}41.2995{% endif %}" style="margin: 4px 0 0; font-size: 13px; font-family: monospace;">
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 11px; color: var(--text-muted); font-weight: 600;">{% trans "Долгота (Lon)" %}</label>
+                    <input type="text" name="longitude" id="regLon" value="{% if form_data.longitude %}{{ form_data.longitude|unlocalize }}{% else %}69.2401{% endif %}" style="margin: 4px 0 0; font-size: 13px; font-family: monospace;">
+                </div>
+            </div>
+        </div>
+
+        <!-- БЛОК 6: КАРТА ДЛЯ ПРИЁМА ОПЛАТ -->
         <div class="section-divider">
-            💳 {% trans "4. Ваша карта для приёма оплат от покупателей" %}
+            💳 {% trans "Карта для приёма оплат от покупателей" %}
         </div>
 
         <label>{% trans "Номер карты (Uzcard / Humo)" %} <span style="color: #EF4444;">*</span></label>
@@ -179,18 +297,35 @@
         <label>{% trans "Имя владельца карты (ФИО)" %} <span style="color: #EF4444;">*</span></label>
         <input type="text" name="payout_card_holder" value="{{ form_data.payout_card_holder|default:'' }}" required placeholder="ISLOMOV ANVAR">
 
-        <!-- ЕДИНЫЙ ТАРИФ SAAS -->
+        <!-- БЛОК 7: ОПЛАТА ТАРИФА ПЕРЕВОДОМ И ФОТО ЧЕКА -->
         <div style="background: rgba(99,102,241,0.08); border: 1.5px solid rgba(99,102,241,0.3); border-radius: 14px; padding: 16px; margin: 20px 0;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                <span style="font-size: 13px; font-weight: 800; color: white;">💳 {% trans "SaaS-подписка BrainMart (По себестоимости)" %}</span>
-                <span style="font-size: 14px; font-weight: 900; color: #818cf8;">400 000 {% trans "сум/мес" %}</span>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                <span style="font-size: 13px; font-weight: 800; color: white;">🧾 {% trans "Оплата подписки переводом и фото чека" %}</span>
+                <span id="regSelectedFeeDisplay" style="font-size: 15px; font-weight: 900; color: #34D399;">
+                    {% if selected_plan == 'online_start' %}30 000{% elif selected_plan == 'offline_shop' %}400 000{% else %}50 000{% endif %} {% trans "сум/мес" %}
+                </span>
             </div>
-            <div style="font-size: 12px; color: #34d399; font-weight: 700; margin-bottom: 4px;">
-                ✓ {% trans "0% комиссии со всех продаж (выручка 100% на вашу карту)" %}
+
+            <div style="background: rgba(15,23,42,0.75); border: 1px solid rgba(99,102,241,0.35); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <span id="regBillingCard" style="font-family: monospace; font-size: 15px; font-weight: 800; color: white; letter-spacing: 1px;">{{ billing_card|default:"6262 4700 9041 1583" }}</span>
+                    <button type="button" onclick="copyRegBillingCard()" id="copyRegCardBtn" style="background: rgba(99,102,241,0.22); border: 1px solid #6366F1; color: #C7D2FE; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+                        📋 {% trans "Скопировать" %}
+                    </button>
+                </div>
+                <div style="font-size: 11px; color: #94A3B8; margin-top: 5px;">
+                    {% trans "Получатель" %}: <strong>{{ billing_holder|default:"Munisa Yakubova" }}</strong> · ✓ {% trans "0% комиссии с продаж" %}
+                </div>
             </div>
-            <div style="font-size: 11.5px; color: var(--text-muted); line-height: 1.45;">
-                {% trans "Включает CRM, витрину, базовую точку, Telegram Mini App и безлимитный ИИ в Telegram. Дополнительные филиалы при необходимости: всего +150 000 сум/мес." %}
+
+            <label style="font-size: 12px; font-weight: 700; color: #E2E8F0; margin-bottom: 6px; display: block;">
+                📸 {% trans "Прикрепить фото / скриншот чека оплаты" %} <span style="color: #94A3B8; font-weight: 500;">({% trans "необязательно сейчас — можно прислать позже в разделе Финансы" %})</span>
+            </label>
+            <input type="file" name="subscription_receipt" id="regReceiptInput" accept="image/*" onchange="previewRegReceipt(this)" style="margin-bottom: 8px;">
+            <div id="regReceiptPreviewBox" style="display: none; margin-bottom: 10px; text-align: center; background: #0f172a; padding: 8px; border-radius: 10px; border: 1px solid #10b981;">
+                <img id="regReceiptPreviewImg" src="" style="max-height: 140px; max-width: 100%; border-radius: 8px;">
             </div>
+            <input type="text" name="subscription_tx_id" value="{{ form_data.subscription_tx_id|default:'' }}" placeholder="{% trans 'Комментарий к переводу или последние 4 цифры карты (необязательно)' %}" style="margin-bottom: 0; font-size: 12.5px;">
         </div>
 
         <button type="submit" class="btn" style="width: 100%; margin-top: 4px; padding: 16px; font-weight: 800; font-size: 15px; background: linear-gradient(135deg, var(--primary), #4338CA); cursor: pointer;">
@@ -268,11 +403,107 @@ function detectRegGPS() {
 
 document.addEventListener('DOMContentLoaded', function() {
     initRegMap();
+    selectRegPlan('{{ selected_plan|default:"online_pro" }}');
     var slugVal = document.getElementById('regStoreSlug') ? document.getElementById('regStoreSlug').value : '';
     if (slugVal) {
         updateSubdomainPreview(slugVal, false);
     }
 });
+
+function selectRegPlan(plan) {
+    var onlineCheckbox = document.getElementById('regIsOnlineOnly');
+    var locSection = document.getElementById('regLocationSection');
+    var addrInput = document.getElementById('regAddress');
+    var botWrap = document.getElementById('regCustomBotWrap');
+    var botLockedHint = document.getElementById('regBotLockedHint');
+    var feeDisplay = document.getElementById('regSelectedFeeDisplay');
+
+    var plans = ['online_start', 'online_pro', 'offline_shop'];
+    plans.forEach(function(p) {
+        var card = document.getElementById('planCard-' + p);
+        if (card) {
+            var radio = card.querySelector('input[type="radio"]');
+            if (p === plan) {
+                card.classList.add('active');
+                if (radio) radio.checked = true;
+            } else {
+                card.classList.remove('active');
+                if (radio) radio.checked = false;
+            }
+        }
+    });
+
+    var isOnline = (plan === 'online_start' || plan === 'online_pro');
+    if (onlineCheckbox) onlineCheckbox.checked = isOnline;
+
+    if (locSection && addrInput) {
+        if (isOnline) {
+            locSection.style.display = 'none';
+            addrInput.removeAttribute('required');
+        } else {
+            locSection.style.display = 'block';
+            addrInput.setAttribute('required', 'required');
+            setTimeout(function() { if (regMap) regMap.invalidateSize(); }, 100);
+        }
+    }
+
+    if (botWrap && botLockedHint) {
+        if (plan === 'online_start') {
+            botWrap.style.display = 'none';
+            botLockedHint.style.display = 'block';
+        } else {
+            botWrap.style.display = 'block';
+            botLockedHint.style.display = 'none';
+        }
+    }
+
+    if (feeDisplay) {
+        var feeText = plan === 'online_start' ? '30 000' : (plan === 'online_pro' ? '50 000' : '400 000');
+        feeDisplay.textContent = feeText + ' сум/мес';
+    }
+}
+
+function onOnlineToggleChange(isChecked) {
+    var checkedRadio = document.querySelector('input[name="subscription_plan"]:checked');
+    var currentPlan = checkedRadio ? checkedRadio.value : 'online_pro';
+    if (isChecked) {
+        if (currentPlan === 'offline_shop') {
+            selectRegPlan('online_pro');
+        } else {
+            selectRegPlan(currentPlan);
+        }
+    } else {
+        selectRegPlan('offline_shop');
+    }
+}
+
+function copyRegBillingCard() {
+    var cardEl = document.getElementById('regBillingCard');
+    var btn = document.getElementById('copyRegCardBtn');
+    if (!cardEl) return;
+    var raw = cardEl.textContent.replace(/\s+/g, '');
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(raw).then(function() {
+            if (btn) {
+                btn.textContent = '✅ Скопировано!';
+                setTimeout(function() { btn.textContent = '📋 Скопировать'; }, 2000);
+            }
+        });
+    }
+}
+
+function previewRegReceipt(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var img = document.getElementById('regReceiptPreviewImg');
+            var box = document.getElementById('regReceiptPreviewBox');
+            if (img) img.src = e.target.result;
+            if (box) box.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
 
 var manualSlugEdit = false;
 var manualInstaEdit = false;

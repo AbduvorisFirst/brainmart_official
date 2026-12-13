@@ -269,6 +269,18 @@
     </div>
 </div>
 
+{% if not store.can_use_custom_design %}
+<div style="background: rgba(245, 158, 11, 0.12); border: 1.5px solid rgba(245, 158, 11, 0.4); border-radius: 16px; padding: 16px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 13.5px; color: #FDE68A; line-height: 1.5;">
+        🔒 <strong>{% trans "Свой кастомный дизайн и смена тем доступны на тарифе «Онлайн Pro» (50 000 сум/мес — Рекомендуем)" %}</strong><br>
+        <span style="font-size: 12px; color: #CBD5E1;">{% trans "На тарифе «Онлайн Старт» (30 000 сум/мес) используется стандартное оформление витрины. Оплатите «Онлайн Pro» в разделе Финансы, чтобы открыть все стили, цвета и баннеры." %}</span>
+    </div>
+    <a href="{% url 'seller-finance' %}" class="btn" style="width: auto; padding: 10px 18px; font-size: 13px; font-weight: 800; background: linear-gradient(135deg, #10B981, #059669); color: white; text-decoration: none; border-radius: 12px;">
+        ⭐ {% trans "Перейти на Онлайн Pro (50 000 сум)" %}
+    </a>
+</div>
+{% endif %}
+
 <!-- ─── ВКЛАДКИ РЕЖИМОВ (МУЛЬТИ-ДИЗАЙН / ПЕРСОНАЛЬНЫЙ) ─── -->
 <div class="bm-design-tabs">
     <button type="button" class="bm-tab-btn active" id="tabBtnThemes" onclick="switchStudioTab('themes')">

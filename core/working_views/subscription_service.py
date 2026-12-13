@@ -37,9 +37,22 @@ _LAST_IN_PROCESS_RUN = 0.0
 
 
 def _build_fee_breakdown_lines(store):
-    """Формирует расчёт стоимости подписки магазина с учётом всех точек/филиалов."""
+    """Формирует расчёт стоимости подписки магазина с учётом тарифа и всех точек/филиалов."""
     bd = store.get_subscription_fee_breakdown()
-    if bd["extra_branches_count"] > 0:
+    plan_code = bd.get("plan_code")
+    if plan_code == "online_start":
+        calc_block = (
+            f"💳 Расчёт оплаты по вашему магазину:\n"
+            f"• Тариф: Онлайн Старт (онлайн-магазин)\n"
+            f"💰 Итого к оплате: {bd['fmt_total']} сум/мес"
+        )
+    elif plan_code == "online_pro":
+        calc_block = (
+            f"💳 Расчёт оплаты по вашему магазину:\n"
+            f"• Тариф: Онлайн Pro (свой бот + свой дизайн)\n"
+            f"💰 Итого к оплате: {bd['fmt_total']} сум/мес"
+        )
+    elif bd["extra_branches_count"] > 0:
         calc_block = (
             f"💳 Расчёт оплаты по вашему магазину ({bd['effective_branches']} точек):\n"
             f"• Базовый тариф (1-я точка): {bd['fmt_base']} сум/мес\n"

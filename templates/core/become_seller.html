@@ -528,30 +528,30 @@
     <div class="hero-box">
         <div class="hero-badge">
             <span>🚀</span>
-            <span>{% if CURRENT_LANG == 'uz' %}BRAINMART SAAS + VISION AI 2.0{% elif CURRENT_LANG == 'en' %}BRAINMART SAAS + VISION AI 2.0{% else %}BRAINMART SAAS + VISION AI 2.0{% endif %}</span>
+            <span>{% if CURRENT_LANG == 'uz' %}BRAINMART SAAS + ONLAYN & OFLAYN{% elif CURRENT_LANG == 'en' %}BRAINMART SAAS + ONLINE & RETAIL{% else %}BRAINMART SAAS + ОНЛАЙН И ОФЛАЙН{% endif %}</span>
         </div>
         <h1 class="hero-title">
             {% if CURRENT_LANG == 'uz' %}
-                Telegram va marketpleysda BrainMart Vision AI bilan soting: veb-vitrina + har bir filialda sun'iy intellektli videokuzatuv
+                Instagram, Telegram va oflayn do'konlarda 0% komissiya bilan soting: 30 000 so'mdan boshlab tayyor vitrina va AI sotuvchi
             {% elif CURRENT_LANG == 'en' %}
-                Sell on Telegram & Marketplace with BrainMart Vision AI: Storefront + Independent AI CCTV in Each Branch
+                Sell Online Without a Physical Shop or Scale Retail Chains: Storefront + AI Sales Agent from 30,000 UZS/mo
             {% else %}
-                Продавайте в Telegram и маркетплейсе с BrainMart Vision AI: витрина + ИИ-видеонаблюдение в каждом филиале
+                Продавайте в Instagram, Telegram и в офлайн-точках с 0% комиссии: витрина и ИИ-продавец от 30 000 сум/мес
             {% endif %}
         </h1>
         <p class="hero-subtitle">
             {% if CURRENT_LANG == 'uz' %}
-                Do'konlar, shourumlar va savdo tarmoqlari uchun to'liq yechim: shaxsiy brendingizdagi veb-vitrina, Telegram Mini App, 24/7 Gemini AI sotuvchi va har bir filialdagi oddiy kameralarni ulab trafik, kassa voronkasi va mijozlar shikoyatlarini tahlil qilish.
+                Filiallarsiz ham soting! Instagram, Telegram orqali yoki uydan ishlayotgan onlayn sotuvchilar (30 000 – 50 000 so'm/oy), shuningdek shourum va do'kon tarmoqlari (400 000 so'm/oy + 150 000 qo'shimcha nuqta) uchun yagona ekotizim.
             {% elif CURRENT_LANG == 'en' %}
-                Complete retail operating system: branded storefront, Telegram Mini App, 24/7 Gemini AI sales agent, plus connecting standard CCTV cameras in each branch for foot traffic, cashier funnel, and customer objection intelligence.
+                Built for both Instagram/Telegram online sellers working from home with zero physical shops (30,000–50,000 UZS/mo) and physical showrooms or multi-branch chains with POS and Vision AI (400,000 UZS/mo + 150,000 per extra branch).
             {% else %}
-                Автономная система для шоурумов, бутиков и розничных сетей: персональная витрина, Telegram Mini App, круглосуточный Gemini AI продавец и подключение обычных камер в каждом филиале для анализа трафика, воронки кассы и жалоб клиентов.
+                Подходит и тем, кто продаёт только онлайн из Instagram/Telegram или из дома без физического магазина (30 000 – 50 000 сум/мес), и шоурумам, бутикам и сетям с точками на карте, POS-кассой и Vision AI (400 000 сум/мес + 150 000 за доп. точку).
             {% endif %}
         </p>
         <div class="hero-actions">
             <a href="{% url 'seller-register' %}" class="hero-cta-btn">
                 <span>✨</span>
-                <span>{% if CURRENT_LANG == 'uz' %}Do'kon va filiallarni ro'yxatdan o'tkazish{% elif CURRENT_LANG == 'en' %}Register Store & Connect Branches{% else %}Зарегистрировать магазин и подключить филиалы{% endif %}</span>
+                <span>{% if CURRENT_LANG == 'uz' %}Do'konni ro'yxatdan o'tkazish (2 daqiqa){% elif CURRENT_LANG == 'en' %}Launch Your Store in 2 Minutes{% else %}Открыть магазин за 2 минуты{% endif %}</span>
             </a>
             <a href="https://t.me/abdvoris07" target="_blank" class="hero-secondary-btn">
                 <span>💬</span>
@@ -660,157 +660,137 @@
         </div>
     </div>
 
-    <!-- 4. ОБНОВЛЕННАЯ ТАРИФНАЯ СЕТКА SAAS (ПОДПИСКА С УЧЕТОМ VISION AI) -->
+    <!-- 4. ОБНОВЛЕННАЯ ТАРИФНАЯ СЕТКА SAAS -->
     <div class="pricing-section" id="pricing-plans">
         <div class="pricing-header">
             <span style="font-size: 11.5px; font-weight: 900; color: #C084FC; text-transform: uppercase; letter-spacing: 0.8px;">
-                {% if CURRENT_LANG == 'uz' %}💎 SHAFFOF VA ADOLATLI SAAS TARIFLAR{% elif CURRENT_LANG == 'en' %}💎 TRANSPARENT SAAS PRICING TIERS{% else %}💎 ПРОЗРАЧНЫЕ SAAS ТАРИФЫ{% endif %}
+                {% if CURRENT_LANG == 'uz' %}💎 SHAFFOF VA ADOLATLI SAAS TARIFLAR{% elif CURRENT_LANG == 'en' %}💎 TRANSPARENT SAAS PRICING TIERS{% else %}💎 ПРОЗРАЧНЫЕ И ЧЕСТНЫЕ SAAS ТАРИФЫ{% endif %}
             </span>
             <h2 class="pricing-title">
-                {% if CURRENT_LANG == 'uz' %}Biznesingiz hajmiga mos tarifni tanlang{% elif CURRENT_LANG == 'en' %}Select the Ideal Tier for Your Business{% else %}Выберите подходящий тариф для вашего бизнеса{% endif %}
+                {% if CURRENT_LANG == 'uz' %}Onlayn savdo va oflayn do'konlar uchun mos tarifni tanlang{% elif CURRENT_LANG == 'en' %}Choose the Plan That Fits Your Store Format{% else %}Выберите тариф под ваш формат продаж{% endif %}
             </h2>
             <p class="pricing-sub">
                 {% if CURRENT_LANG == 'uz' %}
-                    Barcha tariflarda barcha savdolardan 0% komissiya va to'g'ridan-to'g'ri to'lovlar amal qiladi.
+                    Barcha tariflarda savdolardan 0% komissiya — xaridorlar puli to'g'ridan-to'g'ri sizning kartangizga tushadi. To'lov chek rasmini yuborish orqali tasdiqlanadi.
                 {% elif CURRENT_LANG == 'en' %}
-                    All plans include 0% commission on sales and 100% direct payments to your card.
+                    All plans include 0% sales commission — 100% of revenue goes straight to your card. Activated via transfer receipt photo.
                 {% else %}
-                    Все тарифы включают 0% комиссии с продаж и прямое зачисление всех оплат на вашу карту.
+                    На всех тарифах 0% комиссии с продаж — деньги от клиентов идут напрямую на вашу карту. Подтверждение по фото чека перевода.
                 {% endif %}
             </p>
-
-            <!-- Переключатель: Месяц / Год -->
-            <div class="cycle-switch-wrap">
-                <div class="cycle-switch">
-                    <button type="button" class="cycle-btn active" id="btn-cycle-monthly" onclick="setBillingCycle('monthly')">
-                        {% if CURRENT_LANG == 'uz' %}Oylik to'lov{% elif CURRENT_LANG == 'en' %}Monthly{% else %}Помесячно{% endif %}
-                    </button>
-                    <button type="button" class="cycle-btn" id="btn-cycle-annual" onclick="setBillingCycle('annual')">
-                        {% if CURRENT_LANG == 'uz' %}Yillik to'lov{% elif CURRENT_LANG == 'en' %}Annually{% else %}За 1 год{% endif %}
-                        <span class="cycle-save-pill">{% if CURRENT_LANG == 'uz' %}-20% CHEGIRMA{% elif CURRENT_LANG == 'en' %}-20% OFF{% else %}-20% СКИДКА{% endif %}</span>
-                    </button>
-                </div>
-            </div>
         </div>
 
         <!-- 3 ТАРИФНЫЕ КАРТОЧКИ -->
         <div class="pricing-grid">
-            <!-- 1. START AI -->
-            <div class="price-card" id="card-start">
-                <div class="card-plan-name">Start AI</div>
-                <div class="card-plan-target">{% if CURRENT_LANG == 'uz' %}Onlayn savdoni yangi boshlayotgan yakka do'konlar uchun{% elif CURRENT_LANG == 'en' %}For standalone stores starting online sales{% else %}Для начинающих бутиков и онлайн-магазинов{% endif %}</div>
+            <!-- 1. ОНЛАЙН СТАРТ (30 000) -->
+            <div class="price-card" id="card-online-start">
+                <div class="card-plan-name">{% if CURRENT_LANG == 'uz' %}Onlayn Start{% elif CURRENT_LANG == 'en' %}Online Start{% else %}Онлайн Старт{% endif %}</div>
+                <div class="card-plan-target">{% if CURRENT_LANG == 'uz' %}Jismoniy do'konsiz Instagram / Telegram orqali yoki uydan sotuvchilar uchun{% elif CURRENT_LANG == 'en' %}For Instagram / Telegram / home-based sellers with no physical store{% else %}Для продавцов без физического магазина (Instagram / Telegram / из дома){% endif %}</div>
                 
                 <div class="card-price-row">
-                    <div class="card-price-amount" id="price-start">590 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == 'uz' %}so'm{% elif CURRENT_LANG == 'en' %}UZS{% else %}сум{% endif %}</span></div>
-                    <div class="card-price-period" id="period-start">{% if CURRENT_LANG == 'uz' %}/ oyiga{% elif CURRENT_LANG == 'en' %}/ month{% else %}/ в месяц{% endif %}</div>
-                    <div class="card-price-billed" id="billed-start" style="display: none;">{% if CURRENT_LANG == 'uz' %}Yiliga 5 880 000 so'm to'lanadi{% elif CURRENT_LANG == 'en' %}Billed 5,880,000 UZS/year{% else %}5 880 000 сум в год (-20% скидка){% endif %}</div>
+                    <div class="card-price-amount">30 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == 'uz' %}so'm{% elif CURRENT_LANG == 'en' %}UZS{% else %}сум{% endif %}</span></div>
+                    <div class="card-price-period">{% if CURRENT_LANG == 'uz' %}/ oyiga{% elif CURRENT_LANG == 'en' %}/ month{% else %}/ в месяц{% endif %}</div>
                 </div>
 
                 <ul class="card-features-list">
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}Shaxsiy veb-vitrina (12 ta tayyor dizayn){% elif CURRENT_LANG == 'en' %}Branded web storefront (12 themes){% else %}Фирменная витрина (12 готовых тем){% endif %}</span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}Telegram Mini App + do'kon boti{% elif CURRENT_LANG == 'en' %}Telegram Mini App + sales bot{% else %}Telegram Mini App + бот магазина{% endif %}</span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}24/7 Gemini AI sotuvchi (foto va ovoz){% elif CURRENT_LANG == 'en' %}24/7 Gemini AI seller (photo & voice){% else %}24/7 Gemini AI продавец (фото и голос){% endif %}</span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}1 000 tagacha tovar va CRM ombori{% elif CURRENT_LANG == 'en' %}Up to 1,000 products & CRM inventory{% else %}До 1 000 товаров и CRM склада{% endif %}</span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}1 ta asosiy filial{% elif CURRENT_LANG == 'en' %}1 primary store branch{% else %}1 торговая точка / филиал{% endif %}</span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}0% komissiya va Humo/Uzcard to'lovlari{% elif CURRENT_LANG == 'en' %}0% sales fee & direct payouts{% else %}0% комиссии и прямые выплаты{% endif %}</span></li>
+                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}Shaxsiy veb-vitrina (brend.brainmart.uz) + Global market{% elif CURRENT_LANG == 'en' %}Personal storefront + Global marketplace listing{% else %}Своя витрина (brend.brainmart.uz) + Глобальный маркет{% endif %}</span></li>
+                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}Jismoniy manzil va xaritada nuqtasiz ishga tushirish{% elif CURRENT_LANG == 'en' %}No physical address or map pin needed{% else %}Запуск без физического адреса и точки на карте{% endif %}</span></li>
+                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}BrainMart umumiy Telegram-boti orqali buyurtmalar{% elif CURRENT_LANG == 'en' %}Orders via shared BrainMart Telegram bot{% else %}Приём заказов через общий Telegram-бот BrainMart{% endif %}</span></li>
+                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}CRM, ombor qoldig'i nazorati va tezkor chek yuklash{% elif CURRENT_LANG == 'en' %}CRM orders, stock limits & receipt verification{% else %}CRM заказов, учёт остатков на складе и чеки{% endif %}</span></li>
+                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}0% komissiya va Humo/Uzcard ga to'g'ridan-to'g'ri to'lov{% elif CURRENT_LANG == 'en' %}0% commission & direct Uzcard/Humo payouts{% else %}0% комиссии и переводы напрямую на вашу карту{% endif %}</span></li>
                 </ul>
 
-                <a href="{% url 'seller-register' %}?plan=start" class="card-cta-btn">
-                    {% if CURRENT_LANG == 'uz' %}Start AI ni tanlash{% elif CURRENT_LANG == 'en' %}Choose Start AI{% else %}Выбрать Start AI{% endif %}
+                <a href="{% url 'seller-register' %}?plan=online_start" class="card-cta-btn">
+                    {% if CURRENT_LANG == 'uz' %}30 000 so'm bilan boshlash{% elif CURRENT_LANG == 'en' %}Start for 30,000 UZS{% else %}Выбрать за 30 000 сум{% endif %}
                 </a>
             </div>
 
-            <!-- 2. PRO VISION AI (FEATURED) -->
-            <div class="price-card featured" id="card-pro">
-                <div class="card-hot-badge">🔥 {% if CURRENT_LANG == 'uz' %}ENG MASHHUR TANLOV{% elif CURRENT_LANG == 'en' %}MOST POPULAR{% else %}ХИТ ПРОДАЖ{% endif %}</div>
-                <div class="card-plan-name" style="color: #DDD6FE;">Pro Vision AI</div>
-                <div class="card-plan-target">{% if CURRENT_LANG == 'uz' %}Kassani va mijozlar e'tirozlarini nazorat qiluvchi butiklar uchun{% elif CURRENT_LANG == 'en' %}For boutique showrooms demanding cashier funnel intelligence{% else %}Для шоурумов и бутиков с контролем воронки кассы{% endif %}</div>
+            <!-- 2. ОНЛАЙН PRO (50 000 — РЕКОМЕНДУЕМ) -->
+            <div class="price-card featured" id="card-online-pro">
+                <div class="card-hot-badge">⭐ {% if CURRENT_LANG == 'uz' %}TAVSIYA ETAMIZ{% elif CURRENT_LANG == 'en' %}RECOMMENDED{% else %}РЕКОМЕНДУЕМ{% endif %}</div>
+                <div class="card-plan-name" style="color: #DDD6FE;">{% if CURRENT_LANG == 'uz' %}Onlayn Pro{% elif CURRENT_LANG == 'en' %}Online Pro{% else %}Онлайн Pro{% endif %}</div>
+                <div class="card-plan-target">{% if CURRENT_LANG == 'uz' %}O'z shaxsiy boti va o'z dizaynini xohlaydigan onlayn brendlar uchun{% elif CURRENT_LANG == 'en' %}For online sellers who want their own bot & custom storefront design{% else %}Для тех, кто хочет своего личного бота и свой дизайн витрины{% endif %}</div>
                 
                 <div class="card-price-row">
-                    <div class="card-price-amount" id="price-pro" style="color: #A78BFA;">990 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == 'uz' %}so'm{% elif CURRENT_LANG == 'en' %}UZS{% else %}сум{% endif %}</span></div>
-                    <div class="card-price-period" id="period-pro">{% if CURRENT_LANG == 'uz' %}/ oyiga{% elif CURRENT_LANG == 'en' %}/ month{% else %}/ в месяц{% endif %}</div>
-                    <div class="card-price-billed" id="billed-pro" style="display: none;">{% if CURRENT_LANG == 'uz' %}Yiliga 9 900 000 so'm to'lanadi (2 oy tekin!){% elif CURRENT_LANG == 'en' %}Billed 9,900,000 UZS/year (2 months free!){% else %}9 900 000 сум в год (2 месяца в подарок!){% endif %}</div>
+                    <div class="card-price-amount" style="color: #A78BFA;">50 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == 'uz' %}so'm{% elif CURRENT_LANG == 'en' %}UZS{% else %}сум{% endif %}</span></div>
+                    <div class="card-price-period">{% if CURRENT_LANG == 'uz' %}/ oyiga{% elif CURRENT_LANG == 'en' %}/ month{% else %}/ в месяц{% endif %}</div>
                 </div>
 
                 <ul class="card-features-list">
-                    <li><span class="check">✓</span> <strong>{% if CURRENT_LANG == 'uz' %}Start AI ning barcha imkoniyatlari{% elif CURRENT_LANG == 'en' %}Everything in Start AI{% else %}Всё из тарифа Start AI{% endif %}</strong></li>
-                    <li><span class="check">✓</span> <span>👁️ <strong>{% if CURRENT_LANG == 'uz' %}BrainMart Vision AI (1 ta filial uchun){% elif CURRENT_LANG == 'en' %}BrainMart Vision AI (1 branch CCTV){% else %}BrainMart Vision AI (для 1 филиала){% endif %}</strong></span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}Kassadagi yoki zaldagi IP/RTSP kamerani ulash{% elif CURRENT_LANG == 'en' %}Connect IP/RTSP camera in showroom or cash desk{% else %}Подключение IP/RTSP камеры на кассе или в зале{% endif %}</span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}Mijozlar soni va kassa voronkasi tahlili{% elif CURRENT_LANG == 'en' %}Foot traffic counting & cashier funnel analysis{% else %}Подсчёт посетителей и воронка кассы{% endif %}</span></li>
-                    <li><span class="check">✓</span> <span>🎙️ <strong>{% if CURRENT_LANG == 'uz' %}Shikoyat va e'tirozlar akustik tahlili{% elif CURRENT_LANG == 'en' %}Acoustic voice analysis of customer objections{% else %}Акустический анализ жалоб и возражений{% endif %}</strong></span></li>
-                    <li><span class="check">✓</span> <span>⚡ <strong>{% if CURRENT_LANG == 'uz' %}Kechki 21:00 da direktorga Telegram hisobot{% elif CURRENT_LANG == 'en' %}21:00 Executive Telegram briefing{% else %}Ежедневный отчет директору в Telegram в 21:00{% endif %}</strong></span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}5 000 tagacha tovar va Yandex Taksi integratsiyasi{% elif CURRENT_LANG == 'en' %}Up to 5,000 products & Yandex Delivery{% else %}До 5 000 товаров и Яндекс Доставка{% endif %}</span></li>
+                    <li><span class="check">✓</span> <strong>{% if CURRENT_LANG == 'uz' %}30 000 so'mlik tarifdagi barcha imkoniyatlar{% elif CURRENT_LANG == 'en' %}Everything in Online Start (30,000){% else %}Всё из тарифа «Онлайн Старт» (30 000){% endif %}</strong></li>
+                    <li><span class="check">✓</span> <span>🤖 <strong>{% if CURRENT_LANG == 'uz' %}Shaxsiy Telegram-bot (@BotFather orqali){% elif CURRENT_LANG == 'en' %}Your own custom Telegram bot (@BotFather){% else %}Свой личный Telegram-бот (@BotFather){% endif %}</strong></span></li>
+                    <li><span class="check">✓</span> <span>🎨 <strong>{% if CURRENT_LANG == 'uz' %}Shaxsiy kastom dizayn (12+ uslub, ranglar, bannerlar){% elif CURRENT_LANG == 'en' %}Full custom storefront design (12+ themes, colors, banners){% else %}Свой кастомный дизайн витрины (12+ тем, цвета, баннеры){% endif %}</strong></span></li>
+                    <li><span class="check">✓</span> <span>⚡ <strong>{% if CURRENT_LANG == 'uz' %}24/7 Gemini AI sotuvchi va o'lcham tanlash{% elif CURRENT_LANG == 'en' %}24/7 Gemini AI consultant & size finder{% else %}24/7 ИИ-продавец (фото/голос) и AI Size Finder{% endif %}</strong></span></li>
+                    <li><span class="check">✓</span> <span>🎟️ <strong>{% if CURRENT_LANG == 'uz' %}Promokodlar va mijozlarga Telegram-tarqatmalar{% elif CURRENT_LANG == 'en' %}Promo codes & Telegram broadcasts{% else %}Свои промокоды и рассылки акций по базе клиентов{% endif %}</strong></span></li>
                 </ul>
 
-                <a href="{% url 'seller-register' %}?plan=pro" class="card-cta-btn">
-                    {% if CURRENT_LANG == 'uz' %}🚀 Pro Vision AI ni ulash{% elif CURRENT_LANG == 'en' %}🚀 Connect Pro Vision AI{% else %}🚀 Подключить Pro Vision AI{% endif %}
+                <a href="{% url 'seller-register' %}?plan=online_pro" class="card-cta-btn">
+                    {% if CURRENT_LANG == 'uz' %}⭐ Onlayn Pro ni tanlash (50 000){% elif CURRENT_LANG == 'en' %}⭐ Choose Online Pro (50,000){% else %}⭐ Подключить Онлайн Pro (50 000){% endif %}
                 </a>
             </div>
 
-            <!-- 3. ENTERPRISE MULTI-BRANCH -->
-            <div class="price-card" id="card-enterprise">
-                <div class="card-plan-name">Enterprise Multi-Branch</div>
-                <div class="card-plan-target">{% if CURRENT_LANG == 'uz' %}Bir nechta savdo nuqtalari va filiallari bor do'konlar tarmog'i uchun{% elif CURRENT_LANG == 'en' %}For multi-branch retail chains & franchises{% else %}Для розничных сетей магазинов и филиалов{% endif %}</div>
+            <!-- 3. ФИЗИЧЕСКИЙ МАГАЗИН (400 000 + 150 000) -->
+            <div class="price-card" id="card-offline-shop">
+                <div class="card-plan-name">{% if CURRENT_LANG == 'uz' %}Jismoniy do'kon{% elif CURRENT_LANG == 'en' %}Physical Store{% else %}Физический магазин{% endif %}</div>
+                <div class="card-plan-target">{% if CURRENT_LANG == 'uz' %}Shourumlar, butiklar va savdo nuqtalari bor tarmoqlar uchun{% elif CURRENT_LANG == 'en' %}For brick-and-mortar shops, showrooms & multi-branch chains{% else %}Для шоурумов, бутиков и розничных сетей с точками на карте{% endif %}</div>
                 
                 <div class="card-price-row">
-                    <div class="card-price-amount" id="price-enterprise">1 690 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == 'uz' %}so'm{% elif CURRENT_LANG == 'en' %}UZS{% else %}сум{% endif %}</span></div>
-                    <div class="card-price-period" id="period-enterprise">{% if CURRENT_LANG == 'uz' %}/ oyiga{% elif CURRENT_LANG == 'en' %}/ month{% else %}/ в месяц{% endif %}</div>
-                    <div class="card-price-billed" id="billed-enterprise" style="display: none;">{% if CURRENT_LANG == 'uz' %}Yiliga 16 800 000 so'm to'lanadi{% elif CURRENT_LANG == 'en' %}Billed 16,800,000 UZS/year{% else %}16 800 000 сум в год (-20% скидка){% endif %}</div>
+                    <div class="card-price-amount">400 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == 'uz' %}so'm{% elif CURRENT_LANG == 'en' %}UZS{% else %}сум{% endif %}</span></div>
+                    <div class="card-price-period">{% if CURRENT_LANG == 'uz' %}/ oyiga (1-nuqta kiritilgan){% elif CURRENT_LANG == 'en' %}/ month (1st branch included){% else %}/ в месяц (1-я точка включена){% endif %}</div>
                 </div>
 
                 <ul class="card-features-list">
-                    <li><span class="check">✓</span> <strong>{% if CURRENT_LANG == 'uz' %}Pro Vision AI ning barcha imkoniyatlari{% elif CURRENT_LANG == 'en' %}Everything in Pro Vision AI{% else %}Всё из тарифа Pro Vision AI{% endif %}</strong></li>
-                    <li><span class="check">✓</span> <span>🏢 <strong>{% if CURRENT_LANG == 'uz' %}3 tagacha filialda o'zining mustaqil Vision AI kamerasi{% elif CURRENT_LANG == 'en' %}Up to 3 branches with independent Vision AI CCTV{% else %}До 3 филиалов со своим Vision AI в каждом филиале{% endif %}</strong></span></li>
-                    <li><span class="check">✓</span> <span>📊 <strong>{% if CURRENT_LANG == 'uz' %}Filiallarni solishtirish va samarasiz nuqtalarni topish{% elif CURRENT_LANG == 'en' %}Cross-branch analytics & underperformer alerts{% else %}Сравнение точек сети и поиск слабых филиалов{% endif %}</strong></span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}Qo'shimcha filial Vision AI bilan: +250 000 so'm/oy{% elif CURRENT_LANG == 'en' %}Extra branch with Vision AI: +250,000 UZS/mo{% else %}Дополнительный филиал с Vision AI: +250 000 сум/мес{% endif %}</span></li>
-                    <li><span class="check">✓</span> <span>{% if CURRENT_LANG == 'uz' %}Cheksiz tovarlar va cheksiz fotolarni saqlash{% elif CURRENT_LANG == 'en' %}Unlimited products & high-res media storage{% else %}Неограниченное число товаров и фото{% endif %}</span></li>
-                    <li><span class="check">✓</span> <span>🛠️ {% if CURRENT_LANG == 'uz' %}Kameralarni kalit ostida ulash va 24/7 VIP muhandis{% elif CURRENT_LANG == 'en' %}Turnkey CCTV onboarding & VIP support engineer{% else %}Настройка камер под ключ и VIP инженер 24/7{% endif %}</span></li>
+                    <li><span class="check">✓</span> <strong>{% if CURRENT_LANG == 'uz' %}Onlayn Pro ning barcha imkoniyatlari{% elif CURRENT_LANG == 'en' %}Everything in Online Pro{% else %}Всё из «Онлайн Pro» (свой бот и дизайн){% endif %}</strong></li>
+                    <li><span class="check">✓</span> <span>🏢 <strong>{% if CURRENT_LANG == 'uz' %}1-savdo nuqtasi kiritilgan · Qo'shimcha filial: +150 000 so'm/oy{% elif CURRENT_LANG == 'en' %}1st physical location included · Each extra branch: +150,000 UZS/mo{% else %}1-я торговая точка включена · Каждая доп. точка: +150 000 сум/мес{% endif %}</strong></span></li>
+                    <li><span class="check">✓</span> <span>🚖 <strong>{% if CURRENT_LANG == 'uz' %}Eng yaqin filialdan Yandex Taksi hisobi{% elif CURRENT_LANG == 'en' %}Nearest-branch Yandex Delivery routing{% else %}Авто-маршрутизация к ближайшему филиалу и расчёт такси{% endif %}</strong></span></li>
+                    <li><span class="check">✓</span> <span>🖥️ <strong>{% if CURRENT_LANG == 'uz' %}Kassirlar uchun POS-terminal{% elif CURRENT_LANG == 'en' %}POS cashier terminal{% else %}POS-терминал для кассиров{% endif %}</strong></span></li>
+                    <li><span class="check">✓</span> <span>👁️ <strong>{% if CURRENT_LANG == 'uz' %}Har bir nuqtada BrainMart Vision AI (kameralar tahlili){% elif CURRENT_LANG == 'en' %}BrainMart Vision AI CCTV analytics per branch{% else %}BrainMart Vision AI (аналитика камер и кассы на точках){% endif %}</strong></span></li>
                 </ul>
 
-                <a href="{% url 'seller-register' %}?plan=enterprise" class="card-cta-btn">
-                    {% if CURRENT_LANG == 'uz' %}Enterprise Multi-Branch ni tanlash{% elif CURRENT_LANG == 'en' %}Choose Enterprise{% else %}Выбрать Enterprise{% endif %}
+                <a href="{% url 'seller-register' %}?plan=offline_shop" class="card-cta-btn">
+                    {% if CURRENT_LANG == 'uz' %}Jismoniy do'konni ulash{% elif CURRENT_LANG == 'en' %}Connect Physical Store{% else %}Подключить физический магазин{% endif %}
                 </a>
             </div>
         </div>
 
-        <!-- ИНТЕРАКТИВНЫЙ КАЛЬКУЛЯТОР ФИЛИАЛОВ -->
+        <!-- ИНТЕРАКТИВНЫЙ КАЛЬКУЛЯТОР ФИЛИАЛОВ (ДЛЯ ФИЗИЧЕСКИХ МАГАЗИНОВ) -->
         <div class="branch-calc-box">
             <div class="calc-title-row">
                 <div>
                     <h4 style="margin: 0; font-size: 16px; font-weight: 850; color: #FFFFFF;">
-                        🏢 {% if CURRENT_LANG == 'uz' %}Filiallar soni bo'yicha kalkulyator{% elif CURRENT_LANG == 'en' %}Multi-Branch Pricing Calculator{% else %}Калькулятор стоимости по количеству филиалов{% endif %}
+                        🏢 {% if CURRENT_LANG == 'uz' %}Jismoniy do'kon va filiallar kalkulyatori{% elif CURRENT_LANG == 'en' %}Physical Store & Branches Calculator{% else %}Калькулятор для физического магазина (по количеству точек){% endif %}
                     </h4>
                     <p style="margin: 4px 0 0; font-size: 12.5px; color: #94A3B8;">
-                        {% if CURRENT_LANG == 'uz' %}Har bir filialda o'zining mustaqil Vision AI videokuzatuvi bo'ladi{% elif CURRENT_LANG == 'en' %}Each branch gets its own independent Vision AI CCTV analytics{% else %}В каждом филиале подключается своё независимое ИИ-видеонаблюдение{% endif %}
+                        {% if CURRENT_LANG == 'uz' %}1-nuqta — 400 000 so'm/oy, har bir qo'shimcha filial — +150 000 so'm/oy{% elif CURRENT_LANG == 'en' %}1st point — 400,000 UZS/mo, each additional branch — +150,000 UZS/mo{% else %}Базовая 1-я точка: 400 000 сум/мес · Каждая дополнительная точка: +150 000 сум/мес{% endif %}
                     </p>
                 </div>
                 <div style="font-size: 15px; font-weight: 900; color: #C084FC;">
-                    <span id="calc-branches-count">1</span> {% if CURRENT_LANG == 'uz' %}ta filial{% elif CURRENT_LANG == 'en' %}branches{% else %}филиал(ов){% endif %}
+                    <span id="calc-branches-count">1</span> {% if CURRENT_LANG == 'uz' %}ta nuqta{% elif CURRENT_LANG == 'en' %}location(s){% else %}точк(а/и){% endif %}
                 </div>
             </div>
 
             <div class="calc-slider-wrap">
                 <input type="range" id="branchRangeSlider" min="1" max="10" value="1" step="1" oninput="updateBranchCalculator(this.value)" style="width: 100%; accent-color: #7000FF; cursor: pointer;">
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748B; margin-top: 4px;">
-                    <span>1 {% if CURRENT_LANG == 'uz' %}filial{% elif CURRENT_LANG == 'en' %}branch{% else %}точка{% endif %}</span>
-                    <span>3 {% if CURRENT_LANG == 'uz' %}filial{% elif CURRENT_LANG == 'en' %}branches{% else %}точки{% endif %}</span>
-                    <span>5 {% if CURRENT_LANG == 'uz' %}filial{% elif CURRENT_LANG == 'en' %}branches{% else %}точек{% endif %}</span>
-                    <span>10 {% if CURRENT_LANG == 'uz' %}filial{% elif CURRENT_LANG == 'en' %}branches{% else %}точек{% endif %}</span>
+                    <span>1 {% if CURRENT_LANG == 'uz' %}nuqta{% elif CURRENT_LANG == 'en' %}branch{% else %}точка{% endif %}</span>
+                    <span>3 {% if CURRENT_LANG == 'uz' %}nuqta{% elif CURRENT_LANG == 'en' %}branches{% else %}точки{% endif %}</span>
+                    <span>5 {% if CURRENT_LANG == 'uz' %}nuqta{% elif CURRENT_LANG == 'en' %}branches{% else %}точек{% endif %}</span>
+                    <span>10 {% if CURRENT_LANG == 'uz' %}nuqta{% elif CURRENT_LANG == 'en' %}branches{% else %}точек{% endif %}</span>
                 </div>
             </div>
 
             <div class="calc-result-row">
                 <div>
-                    <div style="font-size: 12px; color: #94A3B8;">{% if CURRENT_LANG == 'uz' %}Tavsiya etilayotgan tarif va jami summa:{% elif CURRENT_LANG == 'en' %}Recommended Tier & Total:{% else %}Рекомендуемый тариф и итоговая сумма:{% endif %}</div>
+                    <div style="font-size: 12px; color: #94A3B8;">{% if CURRENT_LANG == 'uz' %}Tanlangan tarif va oylik to'lov:{% elif CURRENT_LANG == 'en' %}Plan & Monthly Total:{% else %}Тариф и итоговая сумма в месяц:{% endif %}</div>
                     <div style="font-size: 20px; font-weight: 950; color: #FFFFFF; margin-top: 2px;">
-                        <span id="calc-tier-badge" style="background: rgba(112, 0, 255, 0.2); border: 1px solid #7000FF; color: #C084FC; font-size: 12px; padding: 3px 8px; border-radius: 6px; margin-right: 6px;">Pro Vision AI</span>
-                        <span id="calc-total-amount">990 000</span> <span style="font-size: 14px; color: #94A3B8;">{% if CURRENT_LANG == 'uz' %}so'm/oy{% elif CURRENT_LANG == 'en' %}UZS/mo{% else %}сум/мес{% endif %}</span>
+                        <span id="calc-tier-badge" style="background: rgba(112, 0, 255, 0.2); border: 1px solid #7000FF; color: #C084FC; font-size: 12px; padding: 3px 8px; border-radius: 6px; margin-right: 6px;">Физический магазин (1 точка)</span>
+                        <span id="calc-total-amount">400 000</span> <span style="font-size: 14px; color: #94A3B8;">{% if CURRENT_LANG == 'uz' %}so'm/oy{% elif CURRENT_LANG == 'en' %}UZS/mo{% else %}сум/мес{% endif %}</span>
                     </div>
                 </div>
 
-                <a href="{% url 'seller-register' %}" id="calc-cta-link" style="background: #10B981; color: #000; font-size: 13.5px; font-weight: 850; padding: 10px 20px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                <a href="{% url 'seller-register' %}?plan=offline_shop" id="calc-cta-link" style="background: #10B981; color: #000; font-size: 13.5px; font-weight: 850; padding: 10px 20px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                     <span>✨</span>
-                    <span>{% if CURRENT_LANG == 'uz' %}Arizani rasmiylashtirish{% elif CURRENT_LANG == 'en' %}Get Started{% else %}Оформить тариф{% endif %}</span>
+                    <span>{% if CURRENT_LANG == 'uz' %}Ro'yxatdan o'tish{% elif CURRENT_LANG == 'en' %}Register Store{% else %}Подключить магазин{% endif %}</span>
                 </a>
             </div>
         </div>
@@ -832,10 +812,10 @@
             <div class="step-num">1</div>
             <div>
                 <h4 style="margin: 0 0 4px; font-size: 15px; font-weight: 800; color: #FFFFFF;">
-                    {% if CURRENT_LANG == 'uz' %}Do'koningiz va filiallarni ro'yxatdan o'tkazing{% elif CURRENT_LANG == 'en' %}Register Store & Add Branches{% else %}Зарегистрируйте бренд и добавьте адреса филиалов{% endif %}
+                    {% if CURRENT_LANG == 'uz' %}Format va tarifni tanlab ro'yxatdan o'ting{% elif CURRENT_LANG == 'en' %}Choose Online or Physical Store Format{% else %}Выберите формат (онлайн или физ. магазин) и тариф{% endif %}
                 </h4>
                 <p style="margin: 0; font-size: 13px; color: #94A3B8; line-height: 1.45;">
-                    {% if CURRENT_LANG == 'uz' %}Brend nomi, telefon raqami va savdo nuqtalaringiz manzillarini ko'rsatib 2 daqiqada arizani to'ldiring.{% elif CURRENT_LANG == 'en' %}Fill out a 2-minute registration form with brand name, phone, and branch locations.{% else %}Укажите название магазина, контакты и добавьте адреса филиалов на интерактивной карте.{% endif %}
+                    {% if CURRENT_LANG == 'uz' %}Agar faqat onlayn sotsangiz (30 000 / 50 000 so'm) — manzilsiz ro'yxatdan o'tasiz. Oflayn do'kon bo'lsa — nuqtalarni xaritada belgilaysiz.{% elif CURRENT_LANG == 'en' %}Pick Online Start (30,000) or Recommended Online Pro (50,000) with zero physical address needed, or add store branches on the map.{% else %}Если работаете только онлайн — ставьте галочку «без физ. магазина» (30 000 или 50 000 сум). Если есть шоурум — добавляйте точки на карте.{% endif %}
                 </p>
             </div>
         </div>
@@ -844,10 +824,10 @@
             <div class="step-num">2</div>
             <div>
                 <h4 style="margin: 0 0 4px; font-size: 15px; font-weight: 800; color: #FFFFFF;">
-                    {% if CURRENT_LANG == 'uz' %}Kameralarni Vision AI ga ulang{% elif CURRENT_LANG == 'en' %}Connect CCTV to Vision AI{% else %}Подключите камеры филиалов к Vision AI{% endif %}
+                    {% if CURRENT_LANG == 'uz' %}Tovarlarni qo'shing va chek rasmini yuboring{% elif CURRENT_LANG == 'en' %}Add Products & Upload Payment Receipt{% else %}Добавьте товары и прикрепите фото чека оплаты{% endif %}
                 </h4>
                 <p style="margin: 0; font-size: 13px; color: #94A3B8; line-height: 1.45;">
-                    {% if CURRENT_LANG == 'uz' %}Dashboardda «Vision AI» bo'limiga kiring, RTSP/IP havolani kiriting yoki kassadagi kompyuter/telefon orqali kamerani ulang.{% elif CURRENT_LANG == 'en' %}Open the Vision AI tab in Dashboard, enter RTSP stream URLs, or use standard webcams at cash desks.{% else %}В Dashboard перейдите во вкладку «Vision AI», вставьте RTSP/IP поток камеры или используйте веб-камеру на кассе.{% endif %}
+                    {% if CURRENT_LANG == 'uz' %}Kabinetga mahsulotlarni yuklang, tarif bo'yicha to'lov qiling va chek suratini yuboring — administrator bir zumda tasdiqlaydi.{% elif CURRENT_LANG == 'en' %}Upload your catalog, connect your bot/design if on Online Pro, and send the transfer receipt photo for activation.{% else %}Загрузите каталог, подключите бота и дизайн (на Онлайн Pro) и отправьте фото чека перевода для подтверждения подписки.{% endif %}
                 </p>
             </div>
         </div>
@@ -856,10 +836,10 @@
             <div class="step-num">3</div>
             <div>
                 <h4 style="margin: 0 0 4px; font-size: 15px; font-weight: 800; color: #FFFFFF;">
-                    {% if CURRENT_LANG == 'uz' %}Buyurtmalarni va 21:00 dagi hisobotlarni qabul qiling{% elif CURRENT_LANG == 'en' %}Receive Orders & Daily 21:00 Briefings{% else %}Получайте заказы и вечерние отчёты в 21:00{% endif %}
+                    {% if CURRENT_LANG == 'uz' %}Buyurtmalar va to'g'ridan-to'g'ri to'lovlarni qabul qiling{% elif CURRENT_LANG == 'en' %}Receive Orders & Direct Card Payouts{% else %}Получайте заказы и 100% оплат сразу на свою карту{% endif %}
                 </h4>
                 <p style="margin: 0; font-size: 13px; color: #94A3B8; line-height: 1.45;">
-                    {% if CURRENT_LANG == 'uz' %}Telegram botingiz 24/7 sotadi, har kuni kechqurun esa qaysi filialingiz qanday ishlagani haqida Telegramingizga to'liq hisobot keladi.{% elif CURRENT_LANG == 'en' %}Your bot sells 24/7, and every evening at 21:00 you get an executive breakdown of each branch.{% else %}Бот продает 24/7, а каждый вечер в 21:00 директор получает детальный отчет по каждому филиалу в Telegram.{% endif %}
+                    {% if CURRENT_LANG == 'uz' %}Vitrina va Telegram-bot 24/7 buyurtma oladi, barcha savdolardan 0% komissiya bilan daromad to'g'ridan-to'g'ri sizning kartangizga tushadi.{% elif CURRENT_LANG == 'en' %}Your storefront and AI sell 24/7 while every customer transfer lands straight on your personal card with 0% commission.{% else %}Витрина и ИИ принимают заказы 24/7, а переводы от покупателей поступают сразу на вашу карту без комиссий.{% endif %}
                 </p>
             </div>
         </div>
@@ -869,7 +849,7 @@
     <div class="bottom-cta-wrap">
         <a href="{% url 'seller-register' %}" class="hero-cta-btn" style="text-align: center; justify-content: center; font-size: 16px;">
             <span>🚀</span>
-            <span>{% if CURRENT_LANG == 'uz' %}Do'konni ro'yxatdan o'tkazish va Vision AI ni ulash{% elif CURRENT_LANG == 'en' %}Register Store & Connect Vision AI{% else %}Зарегистрировать магазин и подключить Vision AI{% endif %}</span>
+            <span>{% if CURRENT_LANG == 'uz' %}Do'konni ro'yxatdan o'tkazish (30 000 so'mdan){% elif CURRENT_LANG == 'en' %}Register Store (From 30,000 UZS){% else %}Открыть магазин на BrainMart (от 30 000 сум/мес){% endif %}</span>
         </a>
         <a href="https://t.me/abdvoris07" target="_blank" style="text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #FFFFFF; padding: 14px; border-radius: 14px; font-size: 14px; font-weight: 750; text-decoration: none;">
             <span>💬</span>
@@ -879,87 +859,33 @@
 </div>
 
 <script>
-    // Billing Cycle State: 'monthly' or 'annual'
-    let currentBillingCycle = 'monthly';
-
-    function setBillingCycle(cycle) {
-        currentBillingCycle = cycle;
-        const btnM = document.getElementById('btn-cycle-monthly');
-        const btnA = document.getElementById('btn-cycle-annual');
-        
-        if (cycle === 'annual') {
-            btnA.classList.add('active');
-            btnM.classList.remove('active');
-
-            // Start: 490 000 / mo billed annually
-            document.getElementById('price-start').innerHTML = '490 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == "uz" %}so'm{% elif CURRENT_LANG == "en" %}UZS{% else %}сум{% endif %}</span>';
-            document.getElementById('billed-start').style.display = 'block';
-
-            // Pro: 825 000 / mo billed annually
-            document.getElementById('price-pro').innerHTML = '825 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == "uz" %}so'm{% elif CURRENT_LANG == "en" %}UZS{% else %}сум{% endif %}</span>';
-            document.getElementById('billed-pro').style.display = 'block';
-
-            // Enterprise: 1 400 000 / mo billed annually
-            document.getElementById('price-enterprise').innerHTML = '1 400 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == "uz" %}so'm{% elif CURRENT_LANG == "en" %}UZS{% else %}сум{% endif %}</span>';
-            document.getElementById('billed-enterprise').style.display = 'block';
-        } else {
-            btnM.classList.add('active');
-            btnA.classList.remove('active');
-
-            document.getElementById('price-start').innerHTML = '590 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == "uz" %}so'm{% elif CURRENT_LANG == "en" %}UZS{% else %}сум{% endif %}</span>';
-            document.getElementById('billed-start').style.display = 'none';
-
-            document.getElementById('price-pro').innerHTML = '990 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == "uz" %}so'm{% elif CURRENT_LANG == "en" %}UZS{% else %}сум{% endif %}</span>';
-            document.getElementById('billed-pro').style.display = 'none';
-
-            document.getElementById('price-enterprise').innerHTML = '1 690 000 <span style="font-size: 15px; font-weight: 700;">{% if CURRENT_LANG == "uz" %}so'm{% elif CURRENT_LANG == "en" %}UZS{% else %}сум{% endif %}</span>';
-            document.getElementById('billed-enterprise').style.display = 'none';
-        }
-
-        // Recalculate slider value
-        const branches = document.getElementById('branchRangeSlider').value;
-        updateBranchCalculator(branches);
-    }
-
     function formatNumberSpaces(num) {
         return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     }
 
     function updateBranchCalculator(val) {
-        const branches = parseInt(val, 10);
+        const branches = parseInt(val, 10) || 1;
         document.getElementById('calc-branches-count').textContent = branches;
 
         const badgeEl = document.getElementById('calc-tier-badge');
         const totalEl = document.getElementById('calc-total-amount');
         const ctaEl = document.getElementById('calc-cta-link');
 
-        let total = 0;
-        let plan = 'pro';
+        const extraBranches = Math.max(0, branches - 1);
+        const total = 400000 + extraBranches * 150000;
 
         if (branches === 1) {
-            badgeEl.textContent = 'Pro Vision AI (1 точка)';
+            badgeEl.textContent = 'Физический магазин (1 точка)';
             badgeEl.style.borderColor = '#7000FF';
             badgeEl.style.color = '#C084FC';
-            total = currentBillingCycle === 'annual' ? 825000 : 990000;
-            plan = 'pro';
-        } else if (branches <= 3) {
-            badgeEl.textContent = 'Enterprise Multi-Branch (до 3 точек)';
+        } else {
+            badgeEl.textContent = 'Физический магазин (1 + ' + extraBranches + ' доп.)';
             badgeEl.style.borderColor = '#10B981';
             badgeEl.style.color = '#34D399';
-            total = currentBillingCycle === 'annual' ? 1400000 : 1690000;
-            plan = 'enterprise';
-        } else {
-            badgeEl.textContent = 'Enterprise + ' + (branches - 3) + ' доп. филиал(а)';
-            badgeEl.style.borderColor = '#F59E0B';
-            badgeEl.style.color = '#FBBF24';
-            const baseEnterprise = currentBillingCycle === 'annual' ? 1400000 : 1690000;
-            const extraBranchCost = currentBillingCycle === 'annual' ? 200000 : 250000;
-            total = baseEnterprise + (branches - 3) * extraBranchCost;
-            plan = 'enterprise';
         }
 
         totalEl.textContent = formatNumberSpaces(total);
-        ctaEl.href = "{% url 'seller-register' %}?plan=" + plan + "&branches=" + branches + "&cycle=" + currentBillingCycle;
+        ctaEl.href = "{% url 'seller-register' %}?plan=offline_shop&branches=" + branches;
     }
 </script>
 {% endblock %}

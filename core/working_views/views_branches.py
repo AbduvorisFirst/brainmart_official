@@ -54,6 +54,7 @@ def calculate_distance_km(lat1, lon1, lat2, lon2):
 def find_nearest_branch(store, delivery_latitude=None, delivery_longitude=None, delivery_address=""):
     """
     Находит наиболее близкий филиал (точку) магазина к покупателю:
+    0. Для онлайн-магазинов (is_online_only=True) физические филиалы не создаются -> (None, None).
     1. Если у покупателя есть GPS-координаты (delivery_latitude, delivery_longitude),
        вычисляет расстояние по формуле гаверсинусов ко всем филиалам магазина
        и выбирает филиал с минимальным расстоянием.
@@ -62,7 +63,7 @@ def find_nearest_branch(store, delivery_latitude=None, delivery_longitude=None, 
     3. Если совпадений нет, возвращает базовый/первый филиал магазина.
     Возвращает: (nearest_branch, distance_km)
     """
-    if not store:
+    if not store or getattr(store, "is_online_only", False):
         return None, None
 
     # Получаем все активные филиалы магазина
@@ -128,15 +129,40 @@ def find_nearest_branch(store, delivery_latitude=None, delivery_longitude=None, 
 def seller_branches_view(request):
     """
     Управление точками/филиалами магазина:
-    - Базовая 1 точка входит в тариф (400 000 сум/мес).
-    - Каждая дополнительная точка: +150 000 сум/мес.
-    - Выбор точки на карте Google Maps, адрес, редактирование.
+    - Для онлайн-магазинов (is_online_only=True) филиалы не создаются — показываем статус и переход в Финансы.
+    - Для физических магазинов: базовая 1 точка входит в тариф (400 000 сум/мес), доп. точка +150 000 сум/мес.
     """
-    if not hasattr(request.user, "store") or not request.user.store:
-        return redirect("seller-register")
-    store = request.user.store
+    from core.working_views.views_dashboard import _get_store_or_none
 
-    # Если у магазина еще нет ни одной точки, создаем базовую точку
+    store = _get_store_or_none(request)
+    if not store:
+        return redirect("seller-register")
+
+    bd = store.get_subscription_fee_breakdown()
+    if getattr(store, "is_online_only", False):
+        if request.method == "POST":
+            messages.warning(
+                request,
+                "Физические филиалы доступны на тарифе «Физический магазин» (400 000 + 150 000/точка). Вы можете перейти на него в разделе «Финансы».",
+            )
+            return redirect("seller-finance")
+        return render(
+            request,
+            "dashboard/branches.html",
+            {
+                "store": store,
+                "is_online_only": True,
+                "bd": bd,
+                "branches": StoreBranch.objects.none(),
+                "branches_count": 0,
+                "base_fee": bd["base_fee"],
+                "extra_count": 0,
+                "extra_fee": 0,
+                "total_monthly_fee": bd["total_fee"],
+            },
+        )
+
+    # Если у физического магазина еще нет ни одной точки, создаем базовую точку
     if store.branches.count() == 0:
         StoreBranch.objects.create(
             store=store,
@@ -214,6 +240,8 @@ def seller_branches_view(request):
 
     context = {
         "store": store,
+        "is_online_only": False,
+        "bd": bd,
         "branches": branches,
         "branches_count": branches_count,
         "base_fee": base_fee,

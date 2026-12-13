@@ -304,6 +304,22 @@ class Store(models.Model):
         max_length=30, blank=True, default="",
         verbose_name="Этап отправленного уведомления"
     )
+
+    class SubscriptionPlan(models.TextChoices):
+        ONLINE_START = "online_start", "Онлайн Старт (30 000 сум/мес)"
+        ONLINE_PRO = "online_pro", "Онлайн Pro — Свой бот и дизайн (50 000 сум/мес)"
+        OFFLINE_SHOP = "offline_shop", "Физический магазин (400 000 + 150 000/точка)"
+
+    subscription_plan = models.CharField(
+        max_length=25,
+        choices=SubscriptionPlan.choices,
+        default=SubscriptionPlan.OFFLINE_SHOP,
+        verbose_name="Тарифный план",
+    )
+    is_online_only = models.BooleanField(
+        default=False,
+        verbose_name="Только онлайн (без физического магазина)",
+    )
     # Административная безопасность и Модерация (Anti-fraud & Moderation)
     is_frozen_by_admin = models.BooleanField(
         default=False,
@@ -314,11 +330,81 @@ class Store(models.Model):
         max_length=255, blank=True, default="",
         verbose_name="Причина блокировки магазина"
     )
-    def get_subscription_fee_breakdown(self):
+
+    @property
+    def can_use_custom_bot(self):
+        return self.subscription_plan in (
+            self.SubscriptionPlan.ONLINE_PRO,
+            self.SubscriptionPlan.OFFLINE_SHOP,
+        )
+
+    @property
+    def can_use_custom_design(self):
+        return self.subscription_plan in (
+            self.SubscriptionPlan.ONLINE_PRO,
+            self.SubscriptionPlan.OFFLINE_SHOP,
+        )
+
+    @property
+    def can_use_branches(self):
+        return (
+            self.subscription_plan == self.SubscriptionPlan.OFFLINE_SHOP
+            and not self.is_online_only
+        )
+
+    def get_subscription_fee_breakdown(self, plan_override=None):
         """
-        Возвращает детальную разбивку стоимости подписки магазина:
-        400 000 сум (база, включает 1-ю точку) + 150 000 сум за каждую доп. точку.
+        Возвращает детальную разбивку стоимости подписки магазина по выбранному тарифу:
+        - online_start: 30 000 сум/мес (без физ. магазина, общий бот, стандартный дизайн)
+        - online_pro: 50 000 сум/мес (без физ. магазина, свой бот + кастомный дизайн)
+        - offline_shop: 400 000 сум/мес (вкл. 1-ю точку) + 150 000 сум за каждую доп. точку
         """
+        plan = plan_override or self.subscription_plan or self.SubscriptionPlan.OFFLINE_SHOP
+
+        if plan == self.SubscriptionPlan.ONLINE_START:
+            base_fee = 30000
+            fmt_total = "30 000"
+            return {
+                "plan_code": self.SubscriptionPlan.ONLINE_START,
+                "plan_label": "Онлайн Старт",
+                "is_online_only": True,
+                "base_fee": base_fee,
+                "extra_branch_fee": 0,
+                "branches_count": 0,
+                "effective_branches": 0,
+                "extra_branches_count": 0,
+                "extra_fee": 0,
+                "total_fee": base_fee,
+                "fmt_base": fmt_total,
+                "fmt_extra_unit": "0",
+                "fmt_extra_total": "0",
+                "fmt_total": fmt_total,
+                "breakdown_text": "Тариф «Онлайн Старт» (онлайн-магазин): 30 000 сум/мес",
+                "short_breakdown": "Онлайн Старт = 30 000 сум",
+            }
+
+        if plan == self.SubscriptionPlan.ONLINE_PRO:
+            base_fee = 50000
+            fmt_total = "50 000"
+            return {
+                "plan_code": self.SubscriptionPlan.ONLINE_PRO,
+                "plan_label": "Онлайн Pro (Рекомендуем)",
+                "is_online_only": True,
+                "base_fee": base_fee,
+                "extra_branch_fee": 0,
+                "branches_count": 0,
+                "effective_branches": 0,
+                "extra_branches_count": 0,
+                "extra_fee": 0,
+                "total_fee": base_fee,
+                "fmt_base": fmt_total,
+                "fmt_extra_unit": "0",
+                "fmt_extra_total": "0",
+                "fmt_total": fmt_total,
+                "breakdown_text": "Тариф «Онлайн Pro» (свой бот + свой дизайн): 50 000 сум/мес",
+                "short_breakdown": "Онлайн Pro = 50 000 сум",
+            }
+
         branches_count = getattr(self, "branches_count_cached", None)
         if branches_count is None:
             branches_count = self.branches.count() if self.pk else 0
@@ -349,6 +435,9 @@ class Store(models.Model):
             short_breakdown = f"1 точка = {fmt_base} сум"
 
         return {
+            "plan_code": self.SubscriptionPlan.OFFLINE_SHOP,
+            "plan_label": "Физический магазин",
+            "is_online_only": False,
             "base_fee": base_fee,
             "extra_branch_fee": extra_branch_fee,
             "branches_count": int(branches_count or 0),
@@ -366,7 +455,7 @@ class Store(models.Model):
 
     @property
     def current_tier_fee(self):
-        """Возвращает стоимость текущего тарифа (вычисляется из количества точек)."""
+        """Возвращает стоимость текущего тарифа (вычисляется из тарифа и количества точек)."""
         return float(self.get_subscription_fee_breakdown()["total_fee"])
 
     @property
@@ -375,7 +464,7 @@ class Store(models.Model):
 
     @property
     def can_use_custom_branding(self):
-        return True
+        return self.can_use_custom_design
     # Кастомизация брендинга и темы магазина (Custom Themes & Brand Palette)
     primary_color = models.CharField(
         max_length=20, default="#4F46E5",
@@ -732,6 +821,20 @@ class Store(models.Model):
         return f"https://t.me/{clean_main}?start=store_{self.id}"
 
     def save(self, *args, **kwargs):
+        expected_online = self.subscription_plan in (
+            self.SubscriptionPlan.ONLINE_START,
+            self.SubscriptionPlan.ONLINE_PRO,
+        )
+        update_fields = kwargs.get("update_fields")
+        if update_fields is None:
+            self.is_online_only = expected_online
+        else:
+            uf = set(update_fields)
+            if "subscription_plan" in uf or "is_online_only" in uf:
+                self.is_online_only = expected_online
+                uf.add("is_online_only")
+                kwargs["update_fields"] = list(uf)
+
         if not self.slug:
             self.slug = self.clean_slug()
         if not self.pk:
@@ -764,6 +867,13 @@ class StoreBranch(models.Model):
 class SubscriptionPayment(models.Model):
     """История и заявки на оплату подписки BrainMart."""
     store = models.ForeignKey(Store, on_delete=models.CASCADE, related_name="subscription_payments")
+    target_plan = models.CharField(
+        max_length=25,
+        choices=Store.SubscriptionPlan.choices,
+        blank=True,
+        default="",
+        verbose_name="Оплачиваемый тариф",
+    )
     amount = models.DecimalField(max_digits=10, decimal_places=2, default=400000.00, verbose_name="Сумма оплаты")
     months = models.PositiveIntegerField(default=1, verbose_name="Срок (мес.)")
     paid_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата оплаты")

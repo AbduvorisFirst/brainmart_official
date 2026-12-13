@@ -34,7 +34,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.models import (
-    Store, Order, StoreManager, Customer, StoreBranch, SubscriptionPayment, PlatformSettings, ProductVariant
+    Store, Order, OrderItem, StoreManager, Customer, StoreBranch, SubscriptionPayment, PlatformSettings, ProductVariant
 )
 
 logger = logging.getLogger(__name__)
@@ -748,15 +748,17 @@ def notify_superadmin_about_new_store(store: Store) -> None:
     tg_user = f"@{store.owner_telegram_username.lstrip('@')}" if store.owner_telegram_username else "Не указан"
 
     bd = store.get_subscription_fee_breakdown()
+    format_label = "Онлайн-магазин (без физ. точки)" if store.is_online_only else "Физический магазин"
     text = (
         f"🔔 НОВАЯ ЗАЯВКА НА ОТКРЫТИЕ МАГАЗИНА!\n\n"
         f"🏬 Магазин: «{store.name}»\n"
+        f"🏷 Формат: {format_label}\n"
         f"👤 Логин владельца: {store.owner.username}\n"
         f"📱 Телефон: {store.phone_number}\n"
         f"📸 Instagram: @{store.instagram_username}\n"
         f"💬 Telegram владельца: {tg_user}\n"
         f"📦 Ниша: {store.get_niche_display()}\n"
-        f"💳 Модель: SaaS Подписка ({bd['fmt_total']} сум/мес — {bd['short_breakdown']}, 0% комиссии)\n\n"
+        f"💳 Тариф: {bd['plan_label']} — {bd['fmt_total']} сум/мес ({bd['short_breakdown']}, 0% комиссии)\n\n"
         f"👇 Изучите анкету продавца и подтвердите создание:"
     )
 
@@ -1118,10 +1120,11 @@ def _build_delivery_text(order, lang: str) -> str:
     """Формирует блок адреса доставки и филиала на нужном языке."""
     loc_lines = []
 
-    # 1. Информация о филиале отгрузки и расстоянии
+    # 1. Информация о филиале отгрузки и расстоянии (только для магазинов с физ. точками)
     branch = order.branch
     dist_km = order.get_dispatch_distance_km()
-    if branch:
+    is_online_store = getattr(order.store, "is_online_only", False) if order.store else False
+    if branch and not is_online_store:
         dist_str = f" ({dist_km} км)" if dist_km is not None else ""
         if lang == "uz":
             dist_str_uz = f" ({dist_km} km)" if dist_km is not None else ""
@@ -1156,8 +1159,8 @@ def _build_delivery_text(order, lang: str) -> str:
     if order.delivery_landmark:
         loc_lines.append(_nt(lang, 'delivery_landmark', lm=order.delivery_landmark))
 
-    # Анти-хитрость: умное напоминание продавцу, если клиент далеко (> 7 км) и у магазина всего 1 точка в системе
-    if dist_km is not None and dist_km > 7.0 and order.store.branches.filter(is_active=True).count() <= 1:
+    # Анти-хитрость: умное напоминание продавцу, если клиент далеко (> 7 км) и у физ. магазина всего 1 точка в системе
+    if not is_online_store and dist_km is not None and dist_km > 7.0 and order.store.branches.filter(is_active=True).count() <= 1:
         fare = order.get_estimated_taxi_fare()
         fare_str = f"{fare:,}".replace(",", " ")
         if lang == "uz":
@@ -1764,7 +1767,7 @@ class TelegramWebhookView(APIView):
                 branch = order.branch
                 dist_km = order.get_dispatch_distance_km()
                 mins = order.get_estimated_taxi_mins()
-                if branch and dist_km is not None:
+                if branch and dist_km is not None and not getattr(order.store, "is_online_only", False):
                     if cust_lang == "uz":
                         delivery_time_text = (
                             f"• Jo'natuvchi eng yaqin filial: «{branch.name}»\n"
@@ -2299,21 +2302,34 @@ class TelegramWebhookView(APIView):
                 return
 
             store_obj = variant.product.store
-            customer = Customer.objects.filter(store=store_obj, telegram_chat_id=str(chat_id)).first()
+            from_user = callback.get("from") or {}
+            tg_full_name = " ".join(
+                filter(None, [from_user.get("first_name", ""), from_user.get("last_name", "")])
+            ).strip() or "Клиент"
+            tg_username = (from_user.get("username") or "").lstrip("@")[:100]
+
+            customer = Customer.objects.filter(telegram_chat_id=str(chat_id)).order_by("-id").first()
             if not customer:
-                any_c = Customer.objects.filter(telegram_chat_id=str(chat_id)).first()
-                customer = Customer.objects.create(
-                    store=store_obj,
-                    telegram_chat_id=str(chat_id),
-                    first_name=getattr(any_c, "first_name", "") or "Клиент",
-                    username=getattr(any_c, "username", "") or "",
-                    phone_number=getattr(any_c, "phone_number", "") or "",
-                    language=cust_lang,
+                customer, _ = Customer.objects.get_or_create(
+                    instagram_scoped_id=f"tg_{chat_id}",
+                    defaults={
+                        "telegram_chat_id": str(chat_id),
+                        "full_name": tg_full_name,
+                        "telegram_username": tg_username,
+                        "language": cust_lang,
+                    },
                 )
+                if not customer.telegram_chat_id:
+                    customer.telegram_chat_id = str(chat_id)
+                    customer.save(update_fields=["telegram_chat_id"])
+
+            from core.working_views.views_branches import find_nearest_branch
+            nearest_branch, _ = find_nearest_branch(store_obj)
 
             order = Order.objects.create(
                 store=store_obj,
                 customer=customer,
+                branch=nearest_branch,
                 status=Order.Status.PENDING_PAYMENT,
                 total_price=variant.final_price,
                 delivery_address="Оформление в 1 клик через Telegram",
@@ -2543,6 +2559,36 @@ class TelegramWebhookView(APIView):
                     else:
                         already_completed = False
                         store = payment.store
+                        if payment.target_plan and payment.target_plan in Store.SubscriptionPlan.values:
+                            from decimal import Decimal
+                            store.subscription_plan = payment.target_plan
+                            store.is_online_only = payment.target_plan in (
+                                Store.SubscriptionPlan.ONLINE_START,
+                                Store.SubscriptionPlan.ONLINE_PRO,
+                            )
+                            store.subscription_monthly_fee = Decimal(
+                                store.get_subscription_fee_breakdown(plan_override=payment.target_plan)["total_fee"]
+                            )
+                            store.save(
+                                update_fields=[
+                                    "subscription_plan",
+                                    "is_online_only",
+                                    "subscription_monthly_fee",
+                                ]
+                            )
+                            if (
+                                payment.target_plan == Store.SubscriptionPlan.OFFLINE_SHOP
+                                and store.branches.count() == 0
+                            ):
+                                StoreBranch.objects.create(
+                                    store=store,
+                                    name=f"Основная точка ({store.name})",
+                                    address=store.address or "Ташкент",
+                                    latitude=store.latitude,
+                                    longitude=store.longitude,
+                                    is_active=True,
+                                )
+
                         tx_id = payment.transaction_id or f"TG_APPROVED_{payment.id}"
                         try:
                             new_date = store.renew_subscription(

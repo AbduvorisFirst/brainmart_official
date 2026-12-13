@@ -308,13 +308,42 @@
         <div>
             <h2 style="margin: 0 0 4px; color: white; font-size: 22px; font-weight: 800;">🏢 {% trans "Точки и филиалы магазина" %}</h2>
             <p style="margin: 0; font-size: 13px; color: var(--text-muted);">
-                {% trans "Клиенты выбирают удобный филиал и вызывают такси к вашей точке." %}
+                {% if is_online_only %}
+                    {% trans "Вы работаете как онлайн-магазин без физической точки продаж." %}
+                {% else %}
+                    {% trans "Клиенты выбирают удобный филиал и вызывают такси к вашей точке." %}
+                {% endif %}
             </p>
         </div>
+        {% if not is_online_only %}
         <button type="button" onclick="openAddBranchModal()" class="btn" style="width: auto; padding: 10px 18px; font-size: 13.5px; font-weight: 800; border-radius: 14px; background: linear-gradient(135deg, var(--primary), #4338CA);">
             + {% trans "Добавить филиал" %}
         </button>
+        {% endif %}
     </div>
+
+    {% if is_online_only %}
+    <div class="tariff-summary-card" style="flex-direction: column; align-items: flex-start; gap: 14px;">
+        <div>
+            <div class="tariff-left-title" style="font-size: 16px;">
+                <span>🛍️ {% trans "Формат: Только онлайн (без физического магазина)" %}</span>
+            </div>
+            <div class="tariff-left-desc" style="margin-top: 6px; font-size: 13.5px; color: #CBD5E1;">
+                {% trans "Ваш текущий тариф:" %} <strong style="color: #A5B4FC;">{{ bd.plan_label }} ({{ bd.fmt_total }} {% trans "сум/мес" %})</strong>.<br>
+                {% trans "Покупатели не видят «филиалы» и не привязаны к офлайн-адресу — все заказы сразу оформляются на доставку курьером или такси." %}
+            </div>
+        </div>
+        <div style="width: 100%; background: rgba(15,23,42,0.55); border: 1px solid rgba(99,102,241,0.28); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div style="font-size: 12.5px; color: #CBD5E1; line-height: 1.5;">
+                🏢 <strong style="color: white;">{% trans "Откроете физический магазин или шоурум?" %}</strong><br>
+                {% trans "Перейдите на тариф «Физический магазин» (400 000 сум/мес за 1-ю точку + 150 000 сум за каждую доп. точку) — откроются карта точек, POS-касса и Vision AI." %}
+            </div>
+            <a href="{% url 'seller-finance' %}" class="btn" style="width: auto; padding: 10px 18px; font-size: 13px; font-weight: 800; border-radius: 12px; background: linear-gradient(135deg, #10B981, #059669); text-decoration: none; color: white;">
+                💳 {% trans "Перейти в Финансы" %}
+            </a>
+        </div>
+    </div>
+    {% else %}
 
     <!-- КОМПАКТНАЯ ПЛАШКА ТАРИФА -->
     <div class="tariff-summary-card">
@@ -416,6 +445,7 @@
             </div>
             {% endfor %}
         </div>
+    {% endif %}
     {% endif %}
 
 </div>

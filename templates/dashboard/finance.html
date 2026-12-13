@@ -172,7 +172,7 @@
                     🤖 {% trans "Ежемесячная подписка BrainMart" %}
                 </h3>
                 <span style="background: rgba(99,102,241,0.2); border: 1.5px solid var(--primary); color: #818cf8; padding: 3px 10px; border-radius: 8px; font-size: 11px; font-weight: 800;">
-                    {{ store.current_tier_fee|floatformat:"0" }} {% trans "сум/мес" %}
+                    {{ bd.plan_label }} · {{ bd.fmt_total }} {% trans "сум/мес" %}
                 </span>
                 <span class="badge" style="{% if subscription_info.status == 'active' %}background: rgba(16,185,129,0.2); color: #34d399;{% elif subscription_info.status == 'expiring' %}background: rgba(245,158,11,0.2); color: #fbbf24;{% elif subscription_info.status == 'grace_period' %}background: rgba(239,68,68,0.2); color: #f87171;{% else %}background: #374151; color: #9CA3AF;{% endif %}">
                     {{ subscription_info.text }}
@@ -180,16 +180,36 @@
             </div>
             <p style="margin: 0; font-size: 13px; color: var(--text-muted);">
                 {% trans "Оплачено до:" %} <strong style="color: white;">{{ store.subscription_paid_until|date:"d.m.Y" }} г.</strong>
-                · {{ store.branches.count }} {% trans "точек" %}
+                · {{ bd.breakdown_text }}
             </p>
         </div>
 
         <!-- Кнопка перевода на карту BrainMart -->
         <button type="button" onclick="openTransferModal()" class="btn" style="width: auto; background: linear-gradient(135deg, #10B981, #059669); color: white; border: none; padding: 10px 20px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);">
-            💳 {% trans "Оплатить переводом" %}
+            💳 {% trans "Оплатить / Сменить тариф" %}
         </button>
     </div>
 
+    {% if store.is_online_only %}
+    <!-- Информация об онлайн-формате -->
+    <div style="margin: 0 0 16px; padding: 14px 16px; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.28); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+            <div style="font-size: 13px; font-weight: 800; color: white;">
+                🛍️ {% trans "Формат:" %} <span style="color: #34D399;">{{ bd.plan_label }} ({{ bd.fmt_total }} {% trans "сум/мес" %})</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;">
+                {% if store.subscription_plan == 'online_start' %}
+                    {% trans "Обновитесь до «Онлайн Pro» (50 000 сум/мес — Рекомендуем) для подключения своего Telegram-бота и кастомного дизайна, или до «Физический магазин» при открытии точки." %}
+                {% else %}
+                    {% trans "Включён личный Telegram-бот и кастомный дизайн витрины. При открытии офлайн-точки можно перейти на тариф «Физический магазин»." %}
+                {% endif %}
+            </div>
+        </div>
+        <button type="button" onclick="openTransferModal('{% if store.subscription_plan == 'online_start' %}online_pro{% else %}offline_shop{% endif %}')" class="btn" style="width: auto; background: rgba(99,102,241,0.18); border: 1px solid var(--primary); color: #C7D2FE; padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;">
+            ⚡ {% if store.subscription_plan == 'online_start' %}{% trans "Перейти на Онлайн Pro (50 000)" %}{% else %}{% trans "Подключить физ. магазин" %}{% endif %}
+        </button>
+    </div>
+    {% else %}
     <!-- Информация о филиалах -->
     <div style="margin: 0 0 16px; padding: 14px 16px; background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
@@ -204,6 +224,7 @@
             + {% trans "Управление точками" %}
         </a>
     </div>
+    {% endif %}
 
     <div style="background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--border); border-radius: 10px; padding: 12px 14px; font-size: 12px; color: var(--text-muted); line-height: 1.45;">
         ℹ️ {% trans "Подписка покрывает работу CRM, ИИ-продавца, витрины и Telegram Mini App. При неуплате действует льготный период 6 дней." %}
@@ -333,17 +354,47 @@
                 </div>
             </div>
 
+            <!-- Шаг 1.5: Выбор тарифа -->
+            <div style="margin-bottom: 18px;">
+                <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+                    2. {% trans "Выберите тариф подписки" %}
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="cursor: pointer; margin: 0;">
+                        <input type="radio" name="target_plan" value="online_start" {% if store.subscription_plan == 'online_start' %}checked{% endif %} onchange="selectModalPlan('online_start')" style="display: none;">
+                        <div class="modal-plan-btn" id="mplan-online_start" style="border: 1.5px solid {% if store.subscription_plan == 'online_start' %}var(--primary){% else %}var(--border){% endif %}; background: {% if store.subscription_plan == 'online_start' %}rgba(79,70,229,0.15){% else %}rgba(255,255,255,0.02){% endif %}; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 12.5px; font-weight: 800; color: white;">⚡ {% trans "Онлайн Старт" %} <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">({% trans "общий бот, стандарт" %})</span></span>
+                            <strong style="font-size: 12.5px; color: #A5B4FC;">30 000 сум</strong>
+                        </div>
+                    </label>
+                    <label style="cursor: pointer; margin: 0;">
+                        <input type="radio" name="target_plan" value="online_pro" {% if store.subscription_plan == 'online_pro' %}checked{% endif %} onchange="selectModalPlan('online_pro')" style="display: none;">
+                        <div class="modal-plan-btn" id="mplan-online_pro" style="border: 1.5px solid {% if store.subscription_plan == 'online_pro' %}#10B981{% else %}var(--border){% endif %}; background: {% if store.subscription_plan == 'online_pro' %}rgba(16,185,129,0.12){% else %}rgba(255,255,255,0.02){% endif %}; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 12.5px; font-weight: 800; color: white;">👑 {% trans "Онлайн Pro" %} <span style="font-size: 10px; background: rgba(245,158,11,0.22); color: #FBBF24; padding: 1px 6px; border-radius: 5px;">⭐ {% trans "Рекомендуем" %}</span></span>
+                            <strong style="font-size: 12.5px; color: #34D399;">50 000 сум</strong>
+                        </div>
+                    </label>
+                    <label style="cursor: pointer; margin: 0;">
+                        <input type="radio" name="target_plan" value="offline_shop" {% if store.subscription_plan == 'offline_shop' or not store.subscription_plan %}checked{% endif %} onchange="selectModalPlan('offline_shop')" style="display: none;">
+                        <div class="modal-plan-btn" id="mplan-offline_shop" style="border: 1.5px solid {% if store.subscription_plan == 'offline_shop' or not store.subscription_plan %}var(--primary){% else %}var(--border){% endif %}; background: {% if store.subscription_plan == 'offline_shop' or not store.subscription_plan %}rgba(79,70,229,0.15){% else %}rgba(255,255,255,0.02){% endif %}; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 12.5px; font-weight: 800; color: white;">🏢 {% trans "Физический магазин" %} <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">(+150 000/точка)</span></span>
+                            <strong style="font-size: 12.5px; color: #34D399;">{{ offline_fee|floatformat:"0" }} сум</strong>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
             <!-- Шаг 2: Выбор срока -->
             <div style="margin-bottom: 20px;">
                 <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
-                    2. {% trans "Выберите срок продления" %}
+                    3. {% trans "Выберите срок продления" %}
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
                     <label style="cursor: pointer; margin: 0;">
                         <input type="radio" name="months" value="1" checked onchange="updateCalc(1)" style="display: none;" class="dur-radio">
                         <div class="dur-btn" id="dur-btn-1" style="border: 1.5px solid var(--primary); background: rgba(79,70,229,0.15); border-radius: 12px; padding: 10px 8px; text-align: center;">
                             <div style="font-weight: 800; font-size: 13px; color: white;">1 {% trans "мес." %}</div>
-                            <div style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;">{{ store.current_tier_fee|floatformat:"0" }} сум</div>
+                            <div style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;" id="calc-sum-1">{{ bd.fmt_total }} сум</div>
                         </div>
                     </label>
                     <label style="cursor: pointer; margin: 0;">
@@ -374,7 +425,7 @@
             <!-- Шаг 3: Скан / Чек перевода -->
             <div style="margin-bottom: 20px;">
                 <label style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px;">
-                    3. {% trans "Скан / Фото чека перевода" %} <span style="color: #EF4444;">*</span>
+                    4. {% trans "Скан / Фото чека перевода" %} <span style="color: #EF4444;">*</span>
                 </label>
                 <div style="position: relative; border: 2px dashed rgba(255,255,255,0.22); border-radius: 14px; padding: 18px 14px; text-align: center; cursor: pointer; transition: 0.2s; background: rgba(15,23,42,0.5);" id="receiptDropzone">
                     <span id="receiptIcon" style="font-size: 28px; display: block; margin-bottom: 4px;">🧾</span>
@@ -416,7 +467,14 @@
         copied: "{% filter escapejs %}{% trans 'Скопировано!' %}{% endfilter %}"
     };
 
-    const MONTHLY_FEE = parseFloat("{{ store.current_tier_fee }}") || 400000;
+    const PLAN_FEES = {
+        online_start: 30000,
+        online_pro: 50000,
+        offline_shop: parseFloat("{{ offline_fee|default:'400000' }}") || 400000
+    };
+    let CURRENT_PLAN = "{{ store.subscription_plan|default:'offline_shop' }}";
+    let CURRENT_MONTHS = 1;
+    let MONTHLY_FEE = PLAN_FEES[CURRENT_PLAN] || parseFloat("{{ store.current_tier_fee }}") || 400000;
 
     function fmt(num) {
         return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -448,15 +506,41 @@
     }
 
     function initCalc() {
+        var s1 = document.getElementById('calc-sum-1');
         var s3 = document.getElementById('calc-sum-3');
         var s6 = document.getElementById('calc-sum-6');
+        if (s1) s1.innerText = fmt(MONTHLY_FEE) + ' сум';
         if (s3) s3.innerText = fmt(MONTHLY_FEE * 3) + ' сум';
         if (s6) s6.innerText = fmt(MONTHLY_FEE * 6) + ' сум';
     }
 
-    function openTransferModal() {
+    function selectModalPlan(plan) {
+        CURRENT_PLAN = plan;
+        MONTHLY_FEE = PLAN_FEES[plan] || 400000;
+        ['online_start', 'online_pro', 'offline_shop'].forEach(function(p) {
+            var radio = document.querySelector('input[name="target_plan"][value="' + p + '"]');
+            var btn = document.getElementById('mplan-' + p);
+            if (radio) radio.checked = (p === plan);
+            if (btn) {
+                if (p === plan) {
+                    btn.style.border = p === 'online_pro' ? '1.5px solid #10B981' : '1.5px solid var(--primary)';
+                    btn.style.background = p === 'online_pro' ? 'rgba(16,185,129,0.12)' : 'rgba(79,70,229,0.15)';
+                } else {
+                    btn.style.border = '1.5px solid var(--border)';
+                    btn.style.background = 'rgba(255,255,255,0.02)';
+                }
+            }
+        });
+        initCalc();
+        updateCalc(CURRENT_MONTHS);
+    }
+
+    function openTransferModal(presetPlan) {
         var modal = document.getElementById('transferModal');
-        if (modal) { modal.style.display = 'flex'; initCalc(); }
+        if (modal) {
+            modal.style.display = 'flex';
+            selectModalPlan(presetPlan || CURRENT_PLAN);
+        }
     }
     function closeTransferModal() {
         var modal = document.getElementById('transferModal');
@@ -464,6 +548,7 @@
     }
 
     function updateCalc(months) {
+        CURRENT_MONTHS = months;
         [1, 3, 6].forEach(function(m) {
             var btn = document.getElementById('dur-btn-' + m);
             if (btn) {

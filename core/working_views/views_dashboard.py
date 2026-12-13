@@ -1785,13 +1785,37 @@ def seller_logout_view(request):
 
 
 def seller_register_view(request):
-    """Самостоятельная регистрация продавца с выбором тарифного плана."""
+    """Самостоятельная регистрация продавца с выбором формата (онлайн / физ. магазин), тарифа и чеком оплаты."""
     # Если продавец уже авторизован и имеет магазин — сразу в панель управления
     if request.user.is_authenticated and hasattr(request.user, "store") and request.user.store:
         return redirect("seller-dashboard")
 
+    from core.models import Category, SubscriptionPayment, PlatformSettings
+
+    plan_aliases = {
+        "start": Store.SubscriptionPlan.ONLINE_START,
+        "online_start": Store.SubscriptionPlan.ONLINE_START,
+        "pro": Store.SubscriptionPlan.ONLINE_PRO,
+        "online_pro": Store.SubscriptionPlan.ONLINE_PRO,
+        "enterprise": Store.SubscriptionPlan.OFFLINE_SHOP,
+        "offline": Store.SubscriptionPlan.OFFLINE_SHOP,
+        "offline_shop": Store.SubscriptionPlan.OFFLINE_SHOP,
+    }
+    raw_get_plan = request.GET.get("plan", "").strip().lower()
+    selected_plan = plan_aliases.get(raw_get_plan, Store.SubscriptionPlan.ONLINE_PRO)
     form_data = {}
-    
+
+    billing_card = getattr(settings, "BRAINMART_BILLING_CARD", "6262 4700 9041 1583")
+    billing_holder = getattr(settings, "BRAINMART_BILLING_HOLDER", "Munisa Yakubova")
+
+    def _reg_ctx(cur_form, cur_plan):
+        return {
+            "form_data": cur_form,
+            "categories": Category.objects.all().order_by("id"),
+            "selected_plan": cur_plan,
+            "billing_card": billing_card,
+            "billing_holder": billing_holder,
+        }
 
     if request.method == "POST":
         form_data = request.POST
@@ -1809,39 +1833,47 @@ def seller_register_view(request):
         longitude = request.POST.get("longitude", "").strip()
         payout_card = request.POST.get("payout_card", "").strip().replace(" ", "")
         payout_card_holder = request.POST.get("payout_card_holder", "").strip()
+        subscription_tx_id = request.POST.get("subscription_tx_id", "").strip()
+        subscription_receipt = request.FILES.get("subscription_receipt")
+
+        is_online_checked = request.POST.get("is_online_only") in ("1", "on", "true", "True")
+        raw_post_plan = plan_aliases.get(request.POST.get("subscription_plan", "").strip().lower(), "")
+
+        if raw_post_plan == Store.SubscriptionPlan.OFFLINE_SHOP and not is_online_checked:
+            subscription_plan = Store.SubscriptionPlan.OFFLINE_SHOP
+            is_online_only = False
+        elif is_online_checked or raw_post_plan in (Store.SubscriptionPlan.ONLINE_START, Store.SubscriptionPlan.ONLINE_PRO):
+            is_online_only = True
+            subscription_plan = (
+                raw_post_plan
+                if raw_post_plan in (Store.SubscriptionPlan.ONLINE_START, Store.SubscriptionPlan.ONLINE_PRO)
+                else Store.SubscriptionPlan.ONLINE_PRO
+            )
+        else:
+            subscription_plan = Store.SubscriptionPlan.OFFLINE_SHOP
+            is_online_only = False
+
+        selected_plan = subscription_plan
 
         category_id = request.POST.get("category_id")
         initial_category = None
         if category_id:
-            from core.models import Category
             initial_category = Category.objects.filter(id=category_id).first()
 
-        # 1. Валидация только основных полей (Instagram теперь опционален)
+        # 1. Валидация только основных полей (Instagram и адрес при онлайн-формате опциональны)
         if not all([username, password, store_name, phone_number]):
             messages.error(request, "Пожалуйста, заполните логин, пароль, название магазина и номер телефона.")
-            from core.models import Category
-            return render(request, "dashboard/register.html", {
-                "form_data": form_data,
-                "categories": Category.objects.all().order_by("id"),
-            })
+            return render(request, "dashboard/register.html", _reg_ctx(form_data, selected_plan))
 
         # 2. Валидация минимальной длины пароля
         if len(password) < 8:
             messages.error(request, "Пароль должен быть не короче 8 символов.")
-            from core.models import Category
-            return render(request, "dashboard/register.html", {
-                "form_data": form_data,
-                "categories": Category.objects.all().order_by("id"),
-            })
+            return render(request, "dashboard/register.html", _reg_ctx(form_data, selected_plan))
 
         # 3. Предварительная проверка уникальности логина
         if User.objects.filter(username__iexact=username).exists():
             messages.error(request, f"Логин «{username}» уже занят. Пожалуйста, придумайте другой логин.")
-            from core.models import Category
-            return render(request, "dashboard/register.html", {
-                "form_data": form_data,
-                "categories": Category.objects.all().order_by("id"),
-            })
+            return render(request, "dashboard/register.html", _reg_ctx(form_data, selected_plan))
 
         # 4. Формирование уникального slug (поддомена) и псевдонима магазина
         dummy_store = Store()
@@ -1860,16 +1892,27 @@ def seller_register_view(request):
         else:
             final_instagram = final_slug.replace("-", "_")
 
+        fee_map = {
+            Store.SubscriptionPlan.ONLINE_START: Decimal("30000.00"),
+            Store.SubscriptionPlan.ONLINE_PRO: Decimal("50000.00"),
+            Store.SubscriptionPlan.OFFLINE_SHOP: Decimal("400000.00"),
+        }
+        initial_fee = fee_map.get(subscription_plan, Decimal("400000.00"))
+
+        created_sub_payment = None
         try:
             with transaction.atomic():
                 user = User.objects.create_user(username=username, password=password)
-                try:
-                    lat_clean = str(latitude).replace(",", ".").strip() if latitude else ""
-                    lon_clean = str(longitude).replace(",", ".").strip() if longitude else ""
-                    lat_d = Decimal(lat_clean) if lat_clean else None
-                    lon_d = Decimal(lon_clean) if lon_clean else None
-                except Exception:
+                if is_online_only:
                     lat_d, lon_d = None, None
+                else:
+                    try:
+                        lat_clean = str(latitude).replace(",", ".").strip() if latitude else ""
+                        lon_clean = str(longitude).replace(",", ".").strip() if longitude else ""
+                        lat_d = Decimal(lat_clean) if lat_clean else None
+                        lon_d = Decimal(lon_clean) if lon_clean else None
+                    except Exception:
+                        lat_d, lon_d = None, None
 
                 store = Store.objects.create(
                     owner=user,
@@ -1880,41 +1923,56 @@ def seller_register_view(request):
                     niche=niche,
                     category=initial_category,
                     phone_number=phone_number,
-                    address=address,
+                    address=address if not is_online_only else (address or ""),
                     latitude=lat_d,
                     longitude=lon_d,
                     payout_card=payout_card,
                     payout_card_holder=payout_card_holder,
                     telegram_link_token=secrets.token_hex(16),
+                    subscription_plan=subscription_plan,
+                    is_online_only=is_online_only,
+                    subscription_monthly_fee=initial_fee,
                     is_active=True,
                     verification_status=Store.VerificationStatus.PENDING,
                 )
 
-                # Автоматически создаем 1-ю базовую точку на карте
-                StoreBranch.objects.create(
-                    store=store,
-                    name=f"Основная точка ({store_name})",
-                    address=address or "Ташкент (Главный магазин)",
-                    latitude=lat_d,
-                    longitude=lon_d,
-                    is_active=True,
-                )
+                # Физический филиал создаём ТОЛЬКО для магазинов с офлайн-точкой
+                if not is_online_only:
+                    StoreBranch.objects.create(
+                        store=store,
+                        name=f"Основная точка ({store_name})",
+                        address=address or "Ташкент (Главный магазин)",
+                        latitude=lat_d,
+                        longitude=lon_d,
+                        is_active=True,
+                    )
 
-                # Автоматическая настройка персонального Telegram-бота, если токен передан
+                # Персональный Telegram-бот доступен на Онлайн Pro (50 000) и Физический магазин (400 000+)
                 if telegram_bot_token:
-                    from core.working_views.telegram_bot import setup_store_telegram_bot
-                    bot_ok, bot_res = setup_store_telegram_bot(store, telegram_bot_token)
-                    if bot_ok:
-                        messages.info(request, f"🤖 Персональный Telegram-бот {bot_res} успешно привязан к вашей витрине!")
+                    if store.can_use_custom_bot:
+                        from core.working_views.telegram_bot import setup_store_telegram_bot
+                        bot_ok, bot_res = setup_store_telegram_bot(store, telegram_bot_token)
+                        if bot_ok:
+                            messages.info(request, f"🤖 Персональный Telegram-бот {bot_res} успешно привязан к вашей витрине!")
+                        else:
+                            messages.warning(request, f"⚠️ Токен бота сохранен, но не удалось подключить ({bot_res}). Вы сможете настроить бота в Настройках.")
                     else:
-                        messages.warning(request, f"⚠️ Токен бота сохранен, но не удалось подключить ({bot_res}). Вы сможете настроить бота в Настройках.")
+                        messages.warning(request, "🤖 Персональный Telegram-бот доступен на тарифе «Онлайн Pro» (50 000 сум/мес) или «Физический магазин». Улучшите тариф в разделе «Финансы».")
+
+                if subscription_receipt:
+                    created_sub_payment = SubscriptionPayment.objects.create(
+                        store=store,
+                        target_plan=subscription_plan,
+                        amount=Decimal(store.current_tier_fee),
+                        months=1,
+                        payment_method="transfer",
+                        status="pending",
+                        transaction_id=subscription_tx_id or "Оплата при регистрации",
+                        receipt_image=subscription_receipt,
+                    )
         except Exception as e:
             messages.error(request, f"Не удалось завершить регистрацию: {e}")
-            from core.models import Category
-            return render(request, "dashboard/register.html", {
-                "form_data": form_data,
-                "categories": Category.objects.all().order_by("id"),
-            })
+            return render(request, "dashboard/register.html", _reg_ctx(form_data, selected_plan))
 
         # Уведомляем основателя платформы в Telegram о новой заявке
         try:
@@ -1926,6 +1984,33 @@ def seller_register_view(request):
                 notify_superadmin_about_new_store(store)
             except Exception:
                 pass
+
+        # Если продавец прикрепил фото чека при регистрации — сразу отправляем админу с кнопками подтверждения
+        if created_sub_payment:
+            try:
+                from core.working_views.telegram_bot import _send_telegram_photo
+                ps = PlatformSettings.get_settings()
+                admin_chat = ps.superadmin_telegram_chat_id or "1821219115"
+                bd = store.get_subscription_fee_breakdown()
+                receipt_caption = (
+                    f"💳 ЧЕК ОПЛАТЫ ПРИ РЕГИСТРАЦИИ!\n\n"
+                    f"🏪 Магазин: «{store.name}» (ID: {store.id})\n"
+                    f"👤 Владелец: @{user.username} ({store.phone_number})\n"
+                    f"👑 Тариф: {bd['plan_label']} — {bd['fmt_total']} сум/мес\n"
+                    f"💰 Сумма: {int(created_sub_payment.amount):,} сум (1 мес.)\n"
+                    f"🧾 Комментарий: {created_sub_payment.transaction_id}\n\n"
+                    f"Проверьте чек и подтвердите:"
+                )
+                reply_markup = {
+                    "inline_keyboard": [[
+                        {"text": "✅ Подтвердить (1 мес.)", "callback_data": f"sub_approve_{created_sub_payment.id}"},
+                        {"text": "❌ Отклонить", "callback_data": f"sub_reject_{created_sub_payment.id}"},
+                    ]]
+                }
+                _send_telegram_photo(admin_chat, subscription_receipt, caption=receipt_caption, reply_markup=reply_markup)
+                messages.success(request, "🧾 Фото чека отправлено администратору! Подписка подтвердится в ближайшее время.")
+            except Exception as e:
+                logger.warning("Не удалось отправить чек при регистрации в Telegram: %s", e)
 
         # Автоматическая авторизация нового продавца
         login(request, user)
@@ -1939,11 +2024,7 @@ def seller_register_view(request):
         )
         return redirect("seller-dashboard")
 
-    from core.models import Category
-    return render(request, "dashboard/register.html", {
-        "form_data": form_data,
-        "categories": Category.objects.all().order_by("id"),
-    })
+    return render(request, "dashboard/register.html", _reg_ctx(form_data, selected_plan))
 
 
 @login_required
@@ -2011,6 +2092,12 @@ def store_settings_view(request):
             return redirect(request.POST.get("next") or request.GET.get("next") or "seller-design")
 
         elif action == "connect_custom_bot":
+            if not store.can_use_custom_bot:
+                messages.warning(
+                    request,
+                    "🤖 Личный Telegram-бот доступен на тарифе «Онлайн Pro» (50 000 сум/мес — Рекомендуем) или «Физический магазин». Улучшите тариф в разделе «Финансы».",
+                )
+                return redirect(request.POST.get("next") or request.GET.get("next") or "seller-settings")
             bot_token = request.POST.get("telegram_bot_token", "").strip()
             if not bot_token:
                 messages.error(request, "Пожалуйста, введите токен бота от @BotFather.")
@@ -2412,7 +2499,7 @@ def seller_broadcasts_view(request):
 
         # Собираем всех клиентов магазина с Telegram (и тех, кто покупал, и тех, кто общался с ботом)
         base_customers = Customer.objects.filter(
-            Q(orders__store=store) | Q(conversations__store=store) | Q(store=store),
+            Q(orders__store=store) | Q(conversations__store=store),
             telegram_chat_id__isnull=False
         ).exclude(telegram_chat_id="").distinct()
 
@@ -2560,7 +2647,7 @@ def seller_broadcasts_view(request):
 
     campaigns = BroadcastCampaign.objects.filter(store=store).order_by("-created_at")[:30]
     total_subscribers = Customer.objects.filter(
-        Q(orders__store=store) | Q(conversations__store=store) | Q(store=store),
+        Q(orders__store=store) | Q(conversations__store=store),
         telegram_chat_id__isnull=False
     ).exclude(telegram_chat_id="").values("telegram_chat_id").distinct().count()
     store_products = Product.objects.filter(store=store, is_active=True).order_by("-id")[:50]
@@ -2696,12 +2783,19 @@ def seller_finance_view(request):
             if months < 1:
                 months = 1
             receipt_image = request.FILES.get("receipt_image")
+            if not receipt_image:
+                messages.error(request, "Пожалуйста, прикрепите фото или скриншот чека перевода.")
+                return redirect("seller-finance")
 
-            fee = store.current_tier_fee * months
+            raw_target_plan = request.POST.get("target_plan", "").strip()
+            target_plan = raw_target_plan if raw_target_plan in Store.SubscriptionPlan.values else store.subscription_plan
+            bd_target = store.get_subscription_fee_breakdown(plan_override=target_plan)
+            fee = Decimal(bd_target["total_fee"]) * months
 
             # Создаём заявку на подтверждение оплаты (статус: pending)
             payment = SubscriptionPayment.objects.create(
                 store=store,
+                target_plan=target_plan,
                 amount=fee,
                 months=months,
                 payment_method="transfer",
@@ -2717,14 +2811,12 @@ def seller_finance_view(request):
                 admin_chat = ps.superadmin_telegram_chat_id or "1821219115"
 
                 current_until = store.subscription_paid_until.strftime("%d.%m.%Y") if store.subscription_paid_until else "—"
-                bd = store.get_subscription_fee_breakdown()
 
                 admin_text = (
                     f"💳 ЗАЯВКА НА ПОДПИСКУ BRAINMART!\n\n"
                     f"🏪 Магазин: «{store.name}» (ID: {store.id})\n"
                     f"👤 Владелец: @{store.owner.username} ({store.phone_number})\n"
-                    f"🏢 Точек (филиалов): {bd['effective_branches']} ({bd['breakdown_text']})\n"
-                    f"👑 Тариф: SaaS ({bd['fmt_total']} сум/мес)\n"
+                    f"👑 Тариф: {bd_target['plan_label']} — {bd_target['breakdown_text']}\n"
                     f"💰 Сумма перевода: {int(fee):,} сум ({months} мес.)\n"
                     f"🧾 Чек/Реквизиты: {transaction_id or 'Без комментария'}\n"
                     f"📅 Оплачено до: {current_until}\n\n"
@@ -2740,16 +2832,13 @@ def seller_finance_view(request):
                     ]
                 }
 
-                if receipt_image:
-                    _send_telegram_photo(admin_chat, receipt_image, caption=admin_text, reply_markup=reply_markup)
-                else:
-                    _send_telegram_message(admin_chat, admin_text, reply_markup=reply_markup)
+                _send_telegram_photo(admin_chat, receipt_image, caption=admin_text, reply_markup=reply_markup)
             except Exception as e:
                 logger.warning("Не удалось отправить уведомление о переводе администратору: %s", e)
 
             messages.success(
                 request,
-                f"🎉 Чек и заявка на продление подписки ({months} мес.) отправлены администратору! После подтверждения подписка обновится автоматически."
+                f"🎉 Фото чека и заявка на тариф «{bd_target['plan_label']}» ({months} мес.) отправлены администратору! После подтверждения подписка обновится автоматически."
             )
             return redirect("seller-finance")
 
@@ -2771,8 +2860,13 @@ def seller_finance_view(request):
     billing_card_clean = "".join(filter(str.isdigit, billing_card))
     billing_holder = getattr(settings, "BRAINMART_BILLING_HOLDER", "Munisa Yakubova")
 
+    bd = store.get_subscription_fee_breakdown()
+    offline_fee = store.get_subscription_fee_breakdown(plan_override=Store.SubscriptionPlan.OFFLINE_SHOP)["total_fee"]
+
     context = {
         "store": store,
+        "bd": bd,
+        "offline_fee": offline_fee,
         "balance": store.balance or 0,
         "held_balance": store.held_balance or 0,
         "total_gross": total_gross,
@@ -3001,6 +3095,12 @@ def store_design_view(request):
     from core.models import PromoBanner, Category
 
     if request.method == "POST":
+        if not store.can_use_custom_design:
+            messages.warning(
+                request,
+                "🎨 Кастомный дизайн витрины доступен на тарифе «Онлайн Pro» (50 000 сум/мес — Рекомендуем). Перейдите в раздел «Финансы» для обновления тарифа.",
+            )
+            return redirect("seller-design")
         action = request.POST.get("action", "save_custom_design")
         if action == "save_custom_design":
             # 1. Фирменная надпись бренда, слоган и Hero-баннер
@@ -3092,6 +3192,12 @@ def store_banner_add_view(request):
     if not store:
         return redirect("seller-login")
     if request.method == "POST":
+        if not store.can_use_custom_design:
+            messages.warning(
+                request,
+                "🎨 Кастомные баннеры и дизайн витрины доступны на тарифе «Онлайн Pro» (50 000 сум/мес — Рекомендуем).",
+            )
+            return redirect(request.POST.get("next") or "seller-design")
         from core.models import PromoBanner, Category
         current_count = PromoBanner.objects.filter(store=store).count()
         if current_count >= 7:
@@ -3261,6 +3367,15 @@ def set_store_theme_view(request):
     store = _get_store_or_none(request)
     if not store:
         return JsonResponse({"success": False, "status": "error", "error": "Store not found"}, status=404)
+    if not store.can_use_custom_design:
+        return JsonResponse(
+            {
+                "success": False,
+                "status": "error",
+                "error": "Кастомный дизайн витрины доступен на тарифе «Онлайн Pro» (50 000 сум/мес). Перейдите в раздел «Финансы» для обновления тарифа.",
+            },
+            status=403,
+        )
 
     import json
     try:
